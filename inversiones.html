@@ -731,84 +731,6 @@ body.hidden-mode .money:hover { filter: blur(0); }
   </main>
 </div>
 
-<!-- Opciones (modal) -->
-<div class="modal-overlay" id="opciones-modal" onclick="if(event.target===this)closeOpciones()">
-  <div class="modal" style="width:min(760px,94vw);max-height:90vh;overflow-y:auto">
-<div id="sec-opciones">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem">
-        <div>
-          <div class="page-title" style="font-size:1.4rem">Opciones</div>
-          <div class="page-sub">Configuración de la cuenta y la app</div>
-        </div>
-        <button onclick="closeOpciones()" style="background:none;border:none;color:var(--text3);font-size:1.2rem;cursor:pointer;padding:0">✕</button>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><span class="card-title">Divisa y niveles</span></div>
-        <div class="card-body">
-          <div class="field" style="max-width:240px;margin-bottom:1rem">
-            <label>Tipo de cambio USD → EUR</label>
-            <input type="number" id="usd-eur-rate" value="0.92" step="0.0001" min="0"
-              oninput="saveExchangeRate(this.value)">
-          </div>
-          <div class="field" style="max-width:240px">
-            <label>Umbral por nivel de inversión (€)</label>
-            <input type="number" id="nivel-threshold-input" value="400" step="10" min="1"
-              oninput="saveNivelThreshold(this.value)">
-            <p style="font-size:.75rem;color:var(--text3);margin-top:.5rem;line-height:1.5">
-              Cuánto capital invertido equivale a "un nivel" aplicado, usado en las alertas de Resumen. Súbelo a medida que crezca tu patrimonio.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><span class="card-title">Cuenta y sincronización</span></div>
-        <div class="card-body">
-          <div class="btn-row">
-            <button class="btn" onclick="syncFromCloud()">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px;flex-shrink:0;margin-right:6px;vertical-align:-3px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-              Sincronizar ahora
-            </button>
-            <button class="btn" style="color:var(--red);border-color:rgba(248,113,113,.3)" onclick="doLogout()">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px;flex-shrink:0;margin-right:6px;vertical-align:-3px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><span class="card-title">Copia de seguridad completa</span></div>
-        <div class="card-body">
-          <p style="font-size:.875rem;color:var(--text2);margin-bottom:1.25rem;line-height:1.6">
-            Descarga un archivo con todos tus movimientos y activos (niveles, sectores, tickers) en un único JSON. Guárdalo como red de seguridad independiente de Supabase.
-          </p>
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="exportBackupJSON()">↓ Descargar copia de seguridad</button>
-            <button class="btn" onclick="document.getElementById('backup-restore-input').click()">↑ Restaurar desde archivo</button>
-            <input type="file" id="backup-restore-input" accept=".json" style="display:none" onchange="restoreBackupJSON(event)">
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header"><span class="card-title">Datos de gastos</span></div>
-        <div class="card-body"><div id="gastos-io-mount"></div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><span class="card-title">Resetear datos</span></div>
-        <div class="card-body">
-          <p style="font-size:.875rem;color:var(--text2);margin-bottom:1.25rem;line-height:1.6">
-            Elimina todos los movimientos guardados. Esta acción no se puede deshacer.
-          </p>
-          <button class="btn" style="color:var(--red);border-color:rgba(248,113,113,.3)" onclick="resetData()">Borrar todos los datos</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Selection bar -->
 <div class="sel-bar" id="sel-bar">
   <span class="sel-count"><span id="sel-count-n">0</span> seleccionados</span>
@@ -1206,8 +1128,10 @@ function calcFIFO() {
     });
     const totalQty = queue.reduce((s, b) => s + b.qty, 0);
     if (totalQty > 0.0001) { // descarta residuos de coma flotante de posiciones ya vendidas del todo
-      const avgPrice = queue.reduce((s, b) => s + b.price * b.qty, 0) / totalQty;
-      open.push({ ticker: t, qty: totalQty, avgPrice, total: totalQty * avgPrice, lots: queue.map(b => ({ ...b })), tickerTotalCommission });
+      // Precio medio en € (los movimientos están en euros) incluyendo la comisión de compra de las acciones que quedan
+      const cost = queue.reduce((s, b) => s + (b.price + b.commissionPerUnit) * b.qty, 0);
+      const avgPrice = cost / totalQty;
+      open.push({ ticker: t, qty: totalQty, avgPrice, total: cost, lots: queue.map(b => ({ ...b })), tickerTotalCommission });
     }
   });
   return { closed, open };
@@ -2812,12 +2736,14 @@ function renderOpen() {
 
         const ventaVal = (e?.venta_deseada != null && e?.venta_deseada !== '') ? parseFloat(e.venta_deseada) : null;
         const hasVenta = ventaVal != null && !isNaN(ventaVal);
-        const avgGood = hasVenta && o.avgPrice < ventaVal;
-        const avgBad = hasVenta && o.avgPrice > ventaVal;
+        // El precio medio siempre está en €; para compararlo con la venta deseada se pasa a la divisa de la empresa
+        const avgInEmp = (e?.divisa || 'USD') === 'USD' ? o.avgPrice / (usdEurRate || 0.92) : o.avgPrice;
+        const avgGood = hasVenta && avgInEmp < ventaVal;
+        const avgBad = hasVenta && avgInEmp > ventaVal;
         const avgCls = avgGood ? ' lp-good' : (avgBad ? ' lp-bad' : '');
 
         const priceCell = `<td>
-          <div class="lp-avg${avgCls}">${displayNivel(o.avgPrice, e?.divisa)}</div>
+          <div class="lp-avg${avgCls}">${displayAvg(o.avgPrice, e?.divisa)}</div>
           <div class="lp-venta-sub">Venta: ${hasVenta ? displayNivel(e.venta_deseada, e?.divisa) : '—'}</div>
         </td>`;
 
@@ -2978,26 +2904,19 @@ function saveNivelThreshold(val) {
   showSyncStatus('✓ Umbral de nivel guardado', 'ok');
 }
 
-let gastosIoMounted = false;
-function openOpciones() {
-  initOpcionesSection();
-  if (!gastosIoMounted && window.GastosIO) {
-    gastosIoMounted = true;
-    GastosIO.mountSection(document.getElementById('gastos-io-mount'), {
-      f: sbFetch, btn: 'btn', btnPrimary: 'btn btn-primary',
-      toast: (m, err) => showToast(m, err ? 'error' : 'success')
-    });
-  }
-  document.getElementById('opciones-modal').classList.add('show');
-}
-function closeOpciones() { document.getElementById('opciones-modal').classList.remove('show'); }
-
-function initOpcionesSection() {
-  const rateInput = document.getElementById('usd-eur-rate');
-  if (rateInput) rateInput.value = usdEurRate;
-  const thresholdInput = document.getElementById('nivel-threshold-input');
-  if (thresholdInput) thresholdInput.value = NIVEL_THRESHOLD_EUR;
-}
+function openOpciones() { if (window.Opciones) Opciones.open(); }
+if (window.Opciones) Opciones.init({
+  f: sbFetch,
+  toast: (m, err) => showToast(m, err ? 'error' : 'success'),
+  onSync: () => syncFromCloud(),
+  onLogout: () => doLogout(),
+  onSettings: () => {
+    usdEurRate = parseFloat(localStorage.getItem('pf_usd_eur_rate')) || 0.92;
+    NIVEL_THRESHOLD_EUR = parseFloat(localStorage.getItem('pf_nivel_threshold')) || 400;
+    renderEmpresas(); renderAll();
+  },
+  onInv: () => syncFromCloud()
+});
 
 function toggleNivelesCurrency() {
   nivelesCurrency = nivelesCurrency === 'EUR' ? 'USD' : 'EUR';
@@ -3010,6 +2929,12 @@ function toggleNivelesCurrency() {
 function updateFabCurrency() {
   const label = document.getElementById('fab-currency-label');
   if (label) label.textContent = nivelesCurrency === 'EUR' ? '€' : '$';
+}
+
+// Precio medio (siempre en €): si la empresa es USD y el interruptor está en $, se convierte a dólares
+function displayAvg(avgEur, divisaEmpresa) {
+  if ((divisaEmpresa || 'USD') === 'USD' && nivelesCurrency === 'USD') return (avgEur / (usdEurRate || 0.92)).toFixed(2) + ' $';
+  return avgEur.toFixed(2) + ' €';
 }
 
 function displayNivel(val, divisaEmpresa) {
@@ -3419,7 +3344,7 @@ function buildPortfolioTimeline() {
       const s = state[m.ticker];
       if (m.tipo === 'compra') {
         const newQty = s.qty + m.cantidad;
-        s.avgPrice = newQty > 0 ? (s.avgPrice * s.qty + m.precio * m.cantidad) / newQty : 0;
+        s.avgPrice = newQty > 0 ? (s.avgPrice * s.qty + m.precio * m.cantidad + (m.commission || 0)) / newQty : 0;
         s.qty = newQty;
       } else {
         s.qty = Math.max(0, s.qty - m.cantidad);

@@ -21,15 +21,6 @@
     '#pf-login input{width:100%;margin-bottom:.75rem;background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:.6rem .75rem;font-size:.9rem}' +
     '#pf-login label{font-size:.72rem;color:var(--text2);display:block;margin-bottom:4px}' +
     '#pf-login button{width:100%;background:var(--accent);color:#0e0f11;border:none;border-radius:8px;padding:.65rem;font-weight:700;cursor:pointer;font-size:.9rem}' +
-    '#pf-opts{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;align-items:center;justify-content:center;font-family:var(--sans);color:var(--text)}' +
-    '#pf-opts.on{display:flex}' +
-    '#pf-opts .box{width:min(560px,94vw);max-height:90vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.5rem}' +
-    '#pf-opts h3{font-size:1.05rem;margin:0}' +
-    '#pf-opts .card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-top:1rem}' +
-    '#pf-opts .card h4{margin:0 0 .6rem;font-size:.9rem}' +
-    '.pf-btn{background:var(--surface);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:.5rem .9rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:var(--sans)}' +
-    '.pf-btn:hover{border-color:var(--accent);color:var(--accent)}' +
-    '.pf-btn.primary{background:var(--accent);color:#0e0f11;border-color:var(--accent)}' +
     '#pf-toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);padding:.7rem 1.1rem;border-radius:10px;font-size:.85rem;font-family:var(--mono);z-index:9998;border:1px solid;display:none;max-width:90vw}' +
     '#pf-toast.ok{background:#0d2a18;color:var(--green);border-color:rgba(74,222,128,.25)}' +
     '#pf-toast.err{background:#2a0d0d;color:var(--red);border-color:rgba(248,113,113,.25)}';
@@ -121,10 +112,6 @@
       '<form id="pf-login-form" autocomplete="on"><label for="pf-email">Email</label><input type="email" id="pf-email" autocomplete="email" placeholder="tu@email.com">' +
       '<label for="pf-pw">Contraseña</label><input type="password" id="pf-pw" autocomplete="current-password" placeholder="••••••••"><button type="submit">Entrar</button></form>' +
       '<div id="pf-login-err" style="color:var(--red);font-size:.8rem;margin-top:.75rem;text-align:center"></div></div></div>' +
-      '<div id="pf-opts"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Opciones</h3><button class="pf-btn" id="pf-opts-close" style="padding:.25rem .6rem">✕</button></div>' +
-      '<div class="card"><h4>Datos de gastos</h4><div id="pf-gastos-io"></div></div>' +
-      '<div class="card"><h4>Inversiones</h4><div style="font-size:.85rem;opacity:.75;line-height:1.55">Las opciones de inversiones (tipo de cambio, umbral de niveles, copia de seguridad…) están en el botón de opciones de la página <a href="inversiones.html" style="color:var(--accent)">Inversiones</a>.</div></div>' +
-      '</div></div>' +
       '<div class="pf-fabs"><button class="pf-fab" id="pf-opts-btn" title="Opciones"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>' +
       '<button class="pf-fab" id="pf-eye" title="Modo privado"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">' + eyeOpen + '</svg></button>' +
       '<button class="pf-fab" id="pf-logout" title="Cerrar sesión"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg></button></div>' +
@@ -140,20 +127,15 @@
       if (!confirm('¿Cerrar sesión?')) return;
       session = null; localStorage.removeItem('pf_session'); showLogin();
     });
-    var optsMounted = false, opts = document.getElementById('pf-opts');
-    document.getElementById('pf-opts-btn').addEventListener('click', function () {
-      if (!optsMounted && window.GastosIO) {
-        optsMounted = true;
-        GastosIO.mountSection(document.getElementById('pf-gastos-io'), {
-          f: PF.sb, btn: 'pf-btn', btnPrimary: 'pf-btn primary',
-          toast: function (m, err) { PF.toast(m, err ? 'err' : 'ok'); },
-          onDone: function () { if (PF.afterGastosImport) PF.afterGastosImport(); }
-        });
-      }
-      opts.classList.add('on');
+    if (window.Opciones) Opciones.init({
+      f: PF.sb,
+      toast: function (m, err) { PF.toast(m, err ? 'err' : 'ok'); },
+      onSync: function () { if (PF.syncNow) PF.syncNow(); else location.reload(); },
+      onLogout: function () { if (!confirm('¿Cerrar sesión?')) return; session = null; localStorage.removeItem('pf_session'); showLogin(); },
+      onGastos: function () { if (PF.afterGastosImport) PF.afterGastosImport(); },
+      onInv: function () { if (PF.syncNow) PF.syncNow(); else location.reload(); }
     });
-    document.getElementById('pf-opts-close').addEventListener('click', function () { opts.classList.remove('on'); });
-    opts.addEventListener('click', function (e) { if (e.target === opts) opts.classList.remove('on'); });
+    document.getElementById('pf-opts-btn').addEventListener('click', function () { if (window.Opciones) Opciones.open(); });
     applyHidden(hiddenStored());
     if (session && session.access_token) fireReady(); else showLogin();
   };
@@ -240,7 +222,11 @@
   PF.history = function (bancos, ingresos, gastos, rows) {
     if (!bancos.length) return null;
     var hoy = PF.today();
-    var start = bancos.map(function (b) { return b.saldo_fecha; }).sort()[0];
+    // Primer día con datos: el más antiguo entre saldos base, ingresos, gastos y movimientos de inversión
+    var cand = bancos.map(function (b) { return b.saldo_fecha; });
+    ingresos.concat(gastos).forEach(function (r) { cand.push(PF.fechaGasto(r)); });
+    rows.forEach(function (r) { if (r.Fecha) cand.push(String(r.Fecha).substring(0, 10)); });
+    var start = cand.filter(Boolean).sort()[0];
     if (!start || start > hoy) return null;
     function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     var span = (new Date(hoy) - new Date(start)) / 864e5, dates = [], monthly = span > 130;

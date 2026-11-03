@@ -58,6 +58,10 @@ th,td{padding:.55rem .5rem;text-align:right;border-bottom:1px solid var(--border
 th:first-child,td:first-child{text-align:left}
 th{color:var(--text3);font-weight:500;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em}
 .tw{overflow-x:auto}
+th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+th.sortable:hover{color:var(--text)}
+th.sortable.on{color:var(--accent)}
+th.sortable::after{content:attr(data-arrow);margin-left:.3rem;font-size:.6rem}
 /* formulario banco */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center}
 .overlay.on{display:flex}
@@ -98,12 +102,17 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
   <div class="grid" id="monthStats"></div>
 
   <div class="card">
-    <h2><span>Mis bancos</span><button class="btn primary" id="addBank">+ Añadir banco</button></h2>
+    <h2><span>Mis bancos</span><span style="display:flex;gap:.5rem"><button class="btn" id="addTrans">⇄ Transferencia</button><button class="btn primary" id="addBank">+ Añadir banco</button></span></h2>
     <div id="banks"><div class="empty">Cargando…</div></div>
   </div>
 
+  <div class="card" id="transCard">
+    <h2><span>Transferencias entre cuentas</span><button class="btn sm" id="addTrans2">+ Nueva</button></h2>
+    <div id="transList"></div>
+  </div>
+
   <div class="card">
-    <h2><span>Evolución del patrimonio</span><span class="rng" data-rng><button data-r="90">3M</button><button data-r="180">6M</button><button data-r="365">1A</button><button data-r="0" class="on">Todo</button></span></h2>
+    <h2><span>Evolución del patrimonio</span><span class="muted" id="rangeLbl"></span></h2>
     <div class="legend" id="lg1"></div>
     <div class="lc" id="ch1"></div>
   </div>
@@ -129,16 +138,23 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
   <div class="card">
     <h2><span>Detalle mensual</span></h2>
     <div class="tw"><table>
-      <thead><tr><th>Mes</th><th>Ingresos</th><th>Gastos</th><th>Ahorro</th><th>Inversión</th><th>Ganado</th></tr></thead>
+      <thead><tr id="sortHead"><th data-s="k">Mes</th><th data-s="ing">Ingresos</th><th data-s="gas">Gastos</th><th data-s="ahorro">Ahorro</th><th data-s="inv">Inversión</th><th data-s="ganado">Ganado</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table></div>
   </div>
 
-  <div class="card" id="debtCard" style="display:none">
-    <h2><span>Deudas pendientes</span></h2>
-    <div class="grid" style="margin-bottom:0" id="debts"></div>
-  </div>
 </div>
+
+<div class="overlay" id="transModal"><div class="modal">
+  <h3 id="transTitle">Nueva transferencia</h3>
+  <label>Fecha<input id="t_fecha" type="date"></label>
+  <label>De (origen)<select id="t_origen"></select></label>
+  <label>A (destino)<select id="t_destino"></select></label>
+  <label>Importe (€)<input id="t_importe" type="number" step="0.01" min="0" placeholder="0.00"></label>
+  <label>Nota (opcional)<input id="t_nota" placeholder="Ej: ahorro mensual"></label>
+  <div class="muted" id="t_hint" style="margin-top:-.4rem"></div>
+  <div class="row"><button class="btn primary" id="t_save">Guardar</button><button class="btn" id="t_cancel">Cancelar</button></div>
+</div></div>
 
 <div class="overlay" id="bankModal"><div class="modal">
   <h3 id="bankTitle">Añadir banco</h3>
@@ -154,7 +170,8 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
 </div></div>
 
 <script>
-var D = { bancos: [], ingresos: [], gastos: [], meses: [], movs: [] };
+var D = { bancos: [], ingresos: [], gastos: [], meses: [], movs: [], trans: [] };
+var transMissing = false, editingTrans = null;
 var editingBank = null;
 var MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 function mesLabel(k){ var p=k.split('-'); return MES[parseInt(p[1],10)-1]+' '+p[0].substring(2); }
@@ -166,9 +183,10 @@ async function load(){
       PF.sbAll('gc_ingresos'),
       PF.sbAll('gc_gastos'),
       PF.sbAll('gc_meses'),
-      PF.sbAll('movimientos', 'select=Tipo,Nombre,Fecha,Cantidad,Precio,Importe,Commission')
+      PF.sbAll('movimientos', 'select=Tipo,Nombre,Fecha,Cantidad,Precio,Importe,Commission'),
+      PF.sbAll('transferencias').catch(function(e){ transMissing = /relation|does not exist|PGRST205/.test(String(e.message||e)); return []; })
     ]);
-    D.bancos=r[0]||[]; D.ingresos=r[1]; D.gastos=r[2]; D.meses=r[3]; D.movs=r[4];
+    D.bancos=r[0]||[]; D.ingresos=r[1]; D.gastos=r[2]; D.meses=r[3]; D.movs=r[4]; D.trans=r[5]||[]; if(r[5]&&r[5].length) transMissing=false;
     render();
   } catch(e){
     var msg=String(e.message||e);
@@ -230,12 +248,12 @@ function lineChart(cfg){
 }
 function legend(id,items){ document.getElementById(id).innerHTML=items.map(function(s){ return '<span><i style="background:'+s.color+'"></i>'+PF.esc(s.name)+'</span>'; }).join(''); }
 function renderEvolution(inv){
-  var h=PF.history(D.bancos,D.ingresos,D.gastos,D.movs), pal=palette();
+  var h=PF.history(D.bancos,D.ingresos,D.gastos,D.movs,D.trans), pal=palette();
   var c1=document.getElementById('ch1'), c2=document.getElementById('ch2');
   if(!h){ c1.innerHTML='<div class="empty">Añade un banco para ver la evolución.</div>'; document.getElementById('cardPerBank').style.display='none'; document.getElementById('lg1').innerHTML=''; }
   else {
     var from=0;
-    if(rangeDays){ var cut=new Date(); cut.setDate(cut.getDate()-rangeDays); var cs=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0'); while(from<h.dates.length-2 && h.dates[from]<cs) from++; }
+    document.getElementById('rangeLbl').textContent=fmtD(h.dates[0],false)+' '+h.dates[0].slice(0,4)+' → hoy';
     var dates=h.dates.slice(from);
     var s1=[{name:'Patrimonio',color:pal[0],vals:h.total.slice(from),area:true}];
     var hasInv=D.bancos.some(function(b){return b.tipo==='inversion';}), hasCta=D.bancos.some(function(b){return b.tipo!=='inversion';});
@@ -252,17 +270,12 @@ function renderEvolution(inv){
   if(ks.length<2) c3.innerHTML='<div class="empty">Se necesitan al menos dos meses con datos.</div>';
   else lineChart({el:'ch3',dates:ks.map(function(k){return k+'-01';}),series:[{name:'Acumulado',color:pal[0],vals:vals,area:true}],monthly:true});
 }
-document.querySelector('[data-rng]').addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b) return;
-  rangeDays=+b.dataset.r; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); });
-  renderEvolution(PF.invest(D.movs,null));
-});
 var rzT; window.addEventListener('resize',function(){ clearTimeout(rzT); rzT=setTimeout(function(){ if(D.bancos.length) renderEvolution(PF.invest(D.movs,null)); },150); });
 
 function render(){
   var inv = PF.invest(D.movs, null);
   var invBank = D.bancos.filter(function(b){return b.tipo==='inversion';})[0];
-  var sal = PF.saldos(D.bancos, D.ingresos, D.gastos, {rows:D.movs});
+  var sal = PF.saldos(D.bancos, D.ingresos, D.gastos, {rows:D.movs}, null, D.trans);
   var cuentas=0, brokerTotal=0;
   D.bancos.forEach(function(b){ if(b.tipo==='inversion') brokerTotal+=sal[b.id].saldo; else cuentas+=sal[b.id].saldo; });
   document.getElementById('net').innerHTML = PF.fmt(cuentas+brokerTotal);
@@ -277,6 +290,7 @@ function render(){
 
   renderBanks(sal);
   renderMonths(inv);
+  renderTrans();
   renderEvolution(inv);
 }
 
@@ -340,16 +354,33 @@ function renderMonths(inv){
     return '<div class="col"><div class="up">'+up+'</div><div class="dn">'+dn+'</div><div class="m">'+mesLabel(k).split(' ')[0]+'</div></div>';
   }).join('');
   // tabla
-  document.getElementById('tbody').innerHTML = keys.slice().reverse().map(function(k){
+  MD=md;
+  renderTable();
+}
+var MD={}, sortKey='k', sortDir=-1;
+function renderTable(){
+  var md=MD, keys=Object.keys(md);
+  function cls(n){return n>=0?'pos':'neg';}
+  document.querySelectorAll('#sortHead th').forEach(function(th){
+    var on=th.dataset.s===sortKey;
+    th.className='sortable'+(on?' on':'');
+    th.setAttribute('data-arrow',on?(sortDir>0?'▲':'▼'):'');
+  });
+  keys.sort(function(a,b){
+    var x=sortKey==='k'?a:md[a][sortKey], y=sortKey==='k'?b:md[b][sortKey];
+    return (x<y?-1:x>y?1:0)*sortDir || (a<b?-1:1);
+  });
+  document.getElementById('tbody').innerHTML = keys.map(function(k){
     var o=md[k];
     return '<tr><td>'+mesLabel(k)+'</td><td>'+PF.fmt(o.ing)+'</td><td>'+PF.fmt(o.gas)+'</td><td class="'+cls(o.ahorro)+'">'+PF.fmt(o.ahorro)+'</td><td class="'+cls(o.inv)+'">'+PF.fmt(o.inv)+'</td><td class="'+cls(o.ganado)+'"><b>'+PF.fmt(o.ganado)+'</b></td></tr>';
   }).join('') || '<tr><td colspan="6" class="empty">Sin datos todavía.</td></tr>';
-  // deudas
-  var meDeben=0, debo=0;
-  D.gastos.forEach(function(g){ if(g.deuda_estado==='pagado') return; if(g.deuda_tipo==='me_deben') meDeben+=Number(g.deuda_importe||0); else if(g.deuda_tipo==='debo') debo+=Number(g.deuda_importe||0); });
-  document.getElementById('debtCard').style.display=(meDeben||debo)?'block':'none';
-  document.getElementById('debts').innerHTML=stat('Me deben',PF.fmt(meDeben),'pos','Pendiente de cobro')+stat('Debo',PF.fmt(debo),'neg','Pendiente de pago')+stat('Balance',PF.fmt(meDeben-debo),cls(meDeben-debo),'No incluido en el patrimonio');
 }
+document.getElementById('sortHead').addEventListener('click',function(e){
+  var th=e.target.closest('th'); if(!th) return;
+  var k=th.dataset.s;
+  if(sortKey===k) sortDir=-sortDir; else { sortKey=k; sortDir=(k==='k')?-1:-1; }
+  renderTable();
+});
 function stat(l,v,c,s){ return '<div class="stat"><div class="l">'+l+'</div><div class="v '+c+'">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; }
 
 // ── Bancos: alta / edición ──────────────────────────────────────────
@@ -397,7 +428,68 @@ async function delBank(id){
   catch(e){ PF.toast('Error: '+String(e.message).substring(0,200),'err'); }
 }
 
-PF.afterGastosImport=load;
+// ── Transferencias entre cuentas ────────────────────────────────────
+function bankName(id){ var b=D.bancos.filter(function(x){return x.id===id;})[0]; return b?b.nombre:'(banco eliminado)'; }
+function renderTrans(){
+  var card=document.getElementById('transCard'), el=document.getElementById('transList');
+  if(transMissing){ el.innerHTML='<div class="warn" style="margin:0">Falta la tabla «transferencias». Ejecuta en Supabase (SQL Editor) el archivo supabase_schema.sql actualizado.</div>'; return; }
+  var list=D.trans.slice().sort(function(a,b){ return (b.fecha||'').localeCompare(a.fecha||'') || (b.created_at||'').localeCompare(a.created_at||''); });
+  if(!list.length){ el.innerHTML='<div class="empty">Aún no hay transferencias. Úsalas para mover dinero entre tus cuentas (por ejemplo del banco al broker) sin que cuente como gasto.</div>'; return; }
+  el.innerHTML='<div class="tw"><table><thead><tr><th>Fecha</th><th style="text-align:left">Movimiento</th><th>Importe</th><th></th></tr></thead><tbody>'+list.map(function(x){
+    return '<tr><td>'+PF.esc(x.fecha)+'</td><td style="text-align:left;font-family:var(--sans)">'+PF.esc(bankName(x.origen_id))+' <span class="muted">→</span> '+PF.esc(bankName(x.destino_id))+(x.nota?'<div class="muted">'+PF.esc(x.nota)+'</div>':'')+'</td><td>'+PF.fmt(x.importe)+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" data-tedit="'+x.id+'">Editar</button> <button class="btn sm danger" data-tdel="'+x.id+'">✕</button></td></tr>';
+  }).join('')+'</tbody></table></div>';
+  el.querySelectorAll('[data-tedit]').forEach(function(b){ b.onclick=function(){ openTrans(b.dataset.tedit); }; });
+  el.querySelectorAll('[data-tdel]').forEach(function(b){ b.onclick=function(){ delTrans(b.dataset.tdel); }; });
+}
+function transHint(){
+  var o=document.getElementById('t_origen').value, d=document.getElementById('t_destino').value, f=document.getElementById('t_fecha').value, h='';
+  var late=[o,d].map(function(id){ return D.bancos.filter(function(x){return x.id===id;})[0]; }).filter(function(b){ return b && f && f<=b.saldo_fecha; });
+  if(late.length) h='La fecha es anterior o igual al saldo base de '+late.map(function(b){return b.nombre;}).join(' y ')+': para esa cuenta no cambiará el saldo (ya está incluida en su saldo base).';
+  document.getElementById('t_hint').textContent=h;
+}
+function openTrans(id){
+  if(transMissing){ PF.toast('Primero ejecuta el SQL actualizado en Supabase','err'); return; }
+  if(D.bancos.length<2){ PF.toast('Necesitas al menos dos cuentas para transferir','err'); return; }
+  editingTrans=id||null;
+  var x=id?D.trans.filter(function(t){return t.id===id;})[0]:null;
+  var opts=D.bancos.map(function(b){ return '<option value="'+b.id+'">'+PF.esc(b.nombre)+(b.tipo==='inversion'?' (broker)':'')+'</option>'; }).join('');
+  document.getElementById('t_origen').innerHTML=opts; document.getElementById('t_destino').innerHTML=opts;
+  var pr=PF.principal(D.bancos);
+  document.getElementById('t_origen').value=x?x.origen_id:(pr?pr.id:D.bancos[0].id);
+  document.getElementById('t_destino').value=x?x.destino_id:(D.bancos.filter(function(b){return b.id!==document.getElementById('t_origen').value;})[0]||D.bancos[1]).id;
+  document.getElementById('t_fecha').value=x?x.fecha:PF.today();
+  document.getElementById('t_importe').value=x?x.importe:'';
+  document.getElementById('t_nota').value=x?(x.nota||''):'';
+  document.getElementById('transTitle').textContent=x?'Editar transferencia':'Nueva transferencia';
+  transHint();
+  document.getElementById('transModal').classList.add('on');
+}
+['t_origen','t_destino','t_fecha'].forEach(function(i){ document.getElementById(i).addEventListener('change',transHint); });
+document.getElementById('addTrans').onclick=function(){ openTrans(null); };
+document.getElementById('addTrans2').onclick=function(){ openTrans(null); };
+document.getElementById('t_cancel').onclick=function(){ document.getElementById('transModal').classList.remove('on'); };
+document.getElementById('t_save').onclick=async function(){
+  var o=document.getElementById('t_origen').value, d=document.getElementById('t_destino').value;
+  var imp=parseFloat(document.getElementById('t_importe').value), f=document.getElementById('t_fecha').value;
+  if(o===d){ PF.toast('Origen y destino deben ser distintos','err'); return; }
+  if(!(imp>0)){ PF.toast('Pon un importe mayor que 0','err'); return; }
+  if(!f){ PF.toast('Pon una fecha','err'); return; }
+  var row={fecha:f,origen_id:o,destino_id:d,importe:imp,nota:document.getElementById('t_nota').value.trim()};
+  try{
+    if(editingTrans) await PF.sb('transferencias?id=eq.'+editingTrans,{method:'PATCH',body:JSON.stringify(row)});
+    else await PF.sb('transferencias',{method:'POST',body:JSON.stringify(row)});
+    document.getElementById('transModal').classList.remove('on');
+    PF.toast('Transferencia guardada'); load();
+  }catch(e){ PF.toast('Error: '+String(e.message).substring(0,200),'err'); }
+};
+async function delTrans(id){
+  if(!confirm('¿Eliminar esta transferencia? Los saldos se recalcularán.')) return;
+  try{ await PF.sb('transferencias?id=eq.'+id,{method:'DELETE'}); PF.toast('Eliminada'); load(); }
+  catch(e){ PF.toast('Error: '+String(e.message).substring(0,200),'err'); }
+}
+
+PF.afterGastosImport=load; PF.syncNow=load;
 PF.init({ onReady: load });
 </script>
 </body>

@@ -162,6 +162,9 @@
     border-radius:8px;min-width:180px;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,0.5);
     overflow:hidden;display:none;}
   #copyMonthDropdown.open{display:block;}
+  #copyMonthSub{position:fixed;background:var(--panel2);border:1px solid var(--border);border-radius:8px;min-width:140px;z-index:201;box-shadow:0 4px 16px rgba(0,0,0,0.5);overflow:hidden;display:none;max-height:70vh;overflow-y:auto;}
+  #copyMonthSub.open{display:block;}
+  #copyMonthDropdown .dropdown-item.hov{background:var(--panel);}
 
   /* ── VISTA GRID ─────────────────────────────────────────────────── */
   #viewGrid{ display:block; }
@@ -285,6 +288,43 @@
     .grid-layout{gap:6px}
   }
 
+  /* ── Móvil: vista de gastos más limpia ─────────────────────────── */
+  @media(max-width:700px){
+    #tab-monthly .card{padding:12px;border-radius:12px;}
+    #tab-monthly .card h2{font-size:15px;margin:0 0 10px;}
+    .summary-cards{grid-template-columns:1fr 1fr;gap:8px;}
+    .summary-card{padding:10px;}
+    .summary-card .value{font-size:16px;}
+    .summary-card .label{font-size:10px;}
+    .detail-header{padding:6px 0;gap:6px;margin-bottom:12px;}
+    .detail-header button{padding:6px 10px;font-size:12px;}
+    .detail-month-title{font-size:1rem;}
+    .ingreso-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;}
+    .ingreso-row .desc-inp{grid-column:1/-1;flex:none;}
+    .ingreso-row input,.ingreso-row input[type=date],.ingreso-row select{min-width:0;flex:none;width:100%;box-sizing:border-box;}
+    .toolbar{gap:6px;}
+    .card table,.card tbody{display:block;width:100%;}
+    .card thead{display:none;}
+    tr:hover td{background:none;}
+    tr.section-sep{display:block;}
+    tr.section-sep td{display:block;border:none;padding:8px 2px 4px;background:transparent;font-size:11px;}
+    #gastosBody tr:not(.section-sep){display:grid;grid-template-columns:26px 1fr auto;grid-template-areas:"cb desc imp" ". meta meta" ". tags tags" ". deuda act";column-gap:8px;padding:10px 10px;margin-bottom:8px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;align-items:center;}
+    #gastosBody td{border:none;padding:0;min-width:0;}
+    #gastosBody td:nth-child(1){grid-area:cb;}
+    #gastosBody td:nth-child(2){display:none;}
+    #gastosBody td:nth-child(3){grid-area:meta;font-size:11px;color:var(--muted);margin-top:2px;}
+    #gastosBody td:nth-child(4){grid-area:desc;font-weight:600;font-size:14px;overflow-wrap:anywhere;}
+    #gastosBody td:nth-child(5){grid-area:tags;}
+    #gastosBody td:nth-child(5) > div{margin-top:6px;}
+    #gastosBody td:nth-child(5) .chip{padding:1px 8px;font-size:11px;}
+    #gastosBody td:nth-child(6){grid-area:imp;font-size:15px;font-weight:700;text-align:right;white-space:nowrap;}
+    #gastosBody td:nth-child(7){grid-area:deuda;font-size:12px;margin-top:6px;}
+    #gastosBody td:nth-child(7):has(> span.small:only-child){display:none;}
+    #gastosBody td:nth-child(7) .chip{padding:1px 8px;font-size:11px;}
+    #gastosBody td:nth-child(8){grid-area:act;margin-top:6px;justify-self:end;}
+    #gastosBody td:nth-child(8) .actions button{padding:3px 10px;}
+  }
+
   /* análisis en vista grid */
   #gtab-analisis .card{ margin-top:0; }
 
@@ -393,6 +433,7 @@
       <h2>Gastos que coinciden</h2>
       <div id="analysisItems"></div>
     </div>
+    <div class="two-col" id="anRanks" style="align-items:start;">
     <div class="card" id="analysisTagRanking">
       <h2>Tags con m&#xE1;s gasto</h2>
       <div id="allTagsBars"></div>
@@ -401,6 +442,7 @@
     <div class="card" id="analysisPerRanking">
       <h2>Personas</h2>
       <div id="allPerBars"></div>
+    </div>
     </div>
   </div>
 
@@ -576,6 +618,7 @@
 </div>
 
 <div id="copyMonthDropdown"></div>
+<div id="copyMonthSub"></div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1238,7 +1281,7 @@ function renderAnalysis(){
   var nTags=anRankBars(document.getElementById('allTagsBars'),tagTot,function(t){ selectedAnalysisTags.add(t); renderAnalysis(); },tagsShowAll?0:12,true);
   var more=document.getElementById('tagsMore');
   more.style.display=nTags>12?'':'none'; more.textContent=tagsShowAll?'Ver menos':'Ver los '+nTags+' tags';
-  document.getElementById('analysisPerRanking').style.display=Object.keys(perTot).length?'':'none';
+  var hasPer=Object.keys(perTot).length; document.getElementById('analysisPerRanking').style.display=hasPer?'':'none'; document.getElementById('anRanks').style.gridTemplateColumns=hasPer?'':'1fr';
   anRankBars(document.getElementById('allPerBars'),perTot,function(p){ selectedAnalysisPers.add(p); renderAnalysis(); },0,false);
   // resultado
   var filtering=selectedAnalysisTags.size||selectedAnalysisPers.size;
@@ -1381,7 +1424,6 @@ function renderStats(){
     card('Mejor mes',fmt(best.ahorro),'pos',monthLabel(best.key))+
     card('Peor mes',fmt(worst.ahorro),worst.ahorro>=0?'pos':'neg',monthLabel(worst.key))+
     card('Recuperado de deudas',fmt(cobrado),'pos','ya cobrado')+
-    card('Me deben / Debo',fmt(meDeben)+' <span class="small">/</span> '+fmt(debo),'','pendiente')+
   '</div>';
 
   // evolución mensual (últimos 12 meses con datos)
@@ -1420,13 +1462,6 @@ function renderStats(){
   html+='<div class="two-col"><div class="card"><h2>10 gastos más grandes</h2>'+(top||'<div class="empty">Sin gastos.</div>')+'</div>'+
     '<div class="card"><h2>Gastos que más se repiten</h2>'+(freq||'<div class="empty">Aún no hay gastos repetidos.</div>')+'</div></div>';
 
-  // deudas por persona
-  var people=Object.keys(byPerson).sort(function(a,b){ return (byPerson[b].me+byPerson[b].debo)-(byPerson[a].me+byPerson[a].debo); });
-  html+='<div class="card"><h2>Deudas pendientes por persona</h2>'+(people.length?people.map(function(p){
-    var o=byPerson[p];
-    return '<div class="rank-row"><span>'+esc(p)+'</span><span class="bar-val" style="min-width:0;">'+(o.me?'<span class="pos">Me debe '+fmt(o.me)+'</span> ':'')+(o.debo?'<span class="neg">Le debo '+fmt(o.debo)+'</span>':'')+'</span></div>';
-  }).join(''):'<div class="empty">No hay deudas pendientes.</div>')+'</div>';
-
   root.innerHTML=html;
 }
 
@@ -1450,13 +1485,14 @@ document.getElementById('checkAll').addEventListener('change',function(e){
 
 var selDropdown=document.getElementById('selDropdown');
 var copyMonthDropdown=document.getElementById('copyMonthDropdown');
+var copyMonthSub=document.getElementById('copyMonthSub');
 
 document.getElementById('selMenuBtn').addEventListener('click',function(e){
   e.stopPropagation(); selDropdown.classList.toggle('open');
 });
 document.addEventListener('click',function(){
   selDropdown.classList.remove('open');
-  copyMonthDropdown.classList.remove('open');
+  copyMonthDropdown.classList.remove('open'); copyMonthSub.classList.remove('open');
 });
 document.getElementById('selClearBtn').addEventListener('click',clearSelection);
 
@@ -1472,7 +1508,7 @@ document.getElementById('selDeleteBtn').addEventListener('click',function(){
 });
 
 function doCopyToMonth(targetKey){
-  copyMonthDropdown.classList.remove('open');
+  copyMonthDropdown.classList.remove('open'); copyMonthSub.classList.remove('open');
   ensureMonth(targetKey);
   var m=data[currentMonth];
   var dst=data[targetKey];
@@ -1485,20 +1521,44 @@ function doCopyToMonth(targetKey){
     dst.gastosOtros.push(Object.assign({},g,{id:'g_'+Date.now()+'_'+Math.floor(Math.random()*10000)}));
   });
   save();
-  alert('Gastos copiados a '+monthLabel(targetKey)+'.');
+  var nCopied=selectedIds.size;
   clearSelection();
+  PF.toast((nCopied===1?'Gasto copiado':'Gastos copiados')+' a '+monthLabel(targetKey),'ok');
 }
 
 function openCopyDropdown(){
   if(!selectedIds.size) return;
   var months=getSortedMonths().filter(function(k){ return k!==currentMonth; });
   if(!months.length) return;
-  copyMonthDropdown.innerHTML='';
-  months.forEach(function(k){
+  var byYear={};
+  months.forEach(function(k){ (byYear[k.slice(0,4)]=byYear[k.slice(0,4)]||[]).push(k); });
+  copyMonthDropdown.innerHTML=''; copyMonthSub.classList.remove('open');
+  Object.keys(byYear).sort().reverse().forEach(function(y){
     var item=document.createElement('div');
-    item.className='dropdown-item';
-    item.textContent=monthLabel(k);
-    item.addEventListener('click',function(ev){ ev.stopPropagation(); doCopyToMonth(k); });
+    item.className='dropdown-item has-submenu';
+    item.textContent=y;
+    function showSub(){
+      clearTimeout(copyHideTimer);
+      copyMonthDropdown.querySelectorAll('.dropdown-item').forEach(function(x){ x.classList.remove('hov'); });
+      item.classList.add('hov');
+      copyMonthSub.innerHTML='';
+      byYear[y].forEach(function(k){
+        var mi=document.createElement('div');
+        mi.className='dropdown-item';
+        mi.textContent=MONTHS_ES[parseInt(k.slice(5),10)-1];
+        mi.addEventListener('click',function(ev){ ev.stopPropagation(); doCopyToMonth(k); });
+        copyMonthSub.appendChild(mi);
+      });
+      var rc=item.getBoundingClientRect(), pr=copyMonthDropdown.getBoundingClientRect();
+      copyMonthSub.style.top=rc.top+'px';
+      copyMonthSub.style.left=pr.right+'px';
+      copyMonthSub.classList.add('open');
+      var sr=copyMonthSub.getBoundingClientRect();
+      if(sr.right>window.innerWidth) copyMonthSub.style.left=Math.max(0,pr.left-sr.width)+'px';
+      if(sr.bottom>window.innerHeight) copyMonthSub.style.top=Math.max(0,window.innerHeight-sr.height-8)+'px';
+    }
+    item.addEventListener('mouseenter',showSub);
+    item.addEventListener('click',function(ev){ ev.stopPropagation(); showSub(); });
     copyMonthDropdown.appendChild(item);
   });
   var rect=document.getElementById('selCopyBtn').getBoundingClientRect();
@@ -1506,6 +1566,8 @@ function openCopyDropdown(){
   copyMonthDropdown.style.top=rect.top+'px';
   copyMonthDropdown.style.left=parentMenu.right+'px';
   copyMonthDropdown.classList.add('open');
+  var cr=copyMonthDropdown.getBoundingClientRect();
+  if(cr.right>window.innerWidth) copyMonthDropdown.style.left=Math.max(0,parentMenu.left-cr.width)+'px';
 }
 var copyHideTimer=null;
 document.getElementById('selCopyBtn').addEventListener('mouseenter',function(){
@@ -1513,14 +1575,17 @@ document.getElementById('selCopyBtn').addEventListener('mouseenter',function(){
   openCopyDropdown();
 });
 document.getElementById('selCopyBtn').addEventListener('mouseleave',function(){
-  copyHideTimer=setTimeout(function(){ copyMonthDropdown.classList.remove('open'); },200);
+  copyHideTimer=setTimeout(function(){ copyMonthDropdown.classList.remove('open'); copyMonthSub.classList.remove('open'); },200);
 });
-copyMonthDropdown.addEventListener('mouseenter',function(){ clearTimeout(copyHideTimer); });
-copyMonthDropdown.addEventListener('mouseleave',function(){
+function leaveCopy(){
   copyHideTimer=setTimeout(function(){
-    copyMonthDropdown.classList.remove('open');
+    copyMonthDropdown.classList.remove('open'); copyMonthSub.classList.remove('open');
     selDropdown.classList.remove('open');
-  },200);
+  },250);
+}
+[copyMonthDropdown,copyMonthSub].forEach(function(el){
+  el.addEventListener('mouseenter',function(){ clearTimeout(copyHideTimer); });
+  el.addEventListener('mouseleave',leaveCopy);
 });
 
 document.getElementById('addIngresoBtn').addEventListener('click',function(){
@@ -1692,7 +1757,7 @@ function closeModal(){
   document.getElementById('m_nota').value='';
 }
 
-document.getElementById('modalCancelBtn').addEventListener('click',requestClose);
+document.getElementById('modalCancelBtn').addEventListener('click',closeModal);
 modalOverlay.addEventListener('click',function(e){ if(e.target===modalOverlay) requestClose(); });
 document.getElementById('confirmDiscardBtn').addEventListener('click',closeModal);
 document.getElementById('confirmKeepBtn').addEventListener('click',function(){ confirmOverlay.classList.remove('active'); });
@@ -1821,6 +1886,7 @@ async function loadAll(){
 }
 
 PF.afterGastosImport=function(){ loadAll().then(function(){ if(document.getElementById('viewDetail').style.display==='block' && data[currentMonth]){ renderIngresos(); renderSummary(); renderGastos(); } renderAnalysis(); if(document.getElementById('gtab-estadisticas').classList.contains('active')) renderStats(); }); };
+PF.syncNow=PF.afterGastosImport;
 PF.init({ onReady: loadAll });
 
 }); // DOMContentLoaded
