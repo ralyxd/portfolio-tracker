@@ -58,6 +58,12 @@ th,td{padding:.55rem .5rem;text-align:right;border-bottom:1px solid var(--border
 th:first-child,td:first-child{text-align:left}
 th{color:var(--text3);font-weight:500;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em}
 .tw{overflow-x:auto}
+.ycards{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.ycard{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:.55rem .9rem;cursor:pointer;min-width:96px;text-align:left;color:var(--text);font-family:inherit}
+.ycard:hover{border-color:var(--text3)}
+.ycard.on{border-color:var(--accent);background:rgba(200,240,96,.08)}
+.ycard .y{font-size:.95rem;font-weight:700}
+.ycard .s{font-size:.7rem;font-family:var(--mono);margin-top:.15rem}
 th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
 th.sortable:hover{color:var(--text)}
 th.sortable.on{color:var(--accent)}
@@ -84,6 +90,10 @@ th.sortable::after{content:attr(data-arrow);margin-left:.3rem;font-size:.6rem}
 body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
 @media(max-width:768px){.wrap{padding:1rem .9rem 3rem}.bank{flex-wrap:wrap}.bank .acts{width:100%}.chart{gap:3px}.col .v{display:none}}
 </style>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0f11">
 </head>
 <body>
 <script src="nav.js"></script>
@@ -137,6 +147,7 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
 
   <div class="card">
     <h2><span>Detalle mensual</span></h2>
+    <div class="ycards" id="ycards"></div>
     <div class="tw"><table>
       <thead><tr id="sortHead"><th data-s="k">Mes</th><th data-s="ing">Ingresos</th><th data-s="gas">Gastos</th><th data-s="ahorro">Ahorro</th><th data-s="inv">Inversión</th><th data-s="ganado">Ganado</th></tr></thead>
       <tbody id="tbody"></tbody>
@@ -357,10 +368,18 @@ function renderMonths(inv){
   MD=md;
   renderTable();
 }
-var MD={}, sortKey='k', sortDir=-1;
+var MD={}, sortKey='k', sortDir=-1, yearSel=null;
 function renderTable(){
   var md=MD, keys=Object.keys(md);
   function cls(n){return n>=0?'pos':'neg';}
+  // tarjetas de año (solo años con datos)
+  var yrs={}; keys.forEach(function(k){ var y=k.slice(0,4); yrs[y]=(yrs[y]||0)+md[k].ganado; });
+  var yl=Object.keys(yrs).sort().reverse();
+  if(yearSel&&!(yearSel in yrs)) yearSel=null;
+  document.getElementById('ycards').innerHTML=yl.length>1||yearSel?('<button class="ycard'+(yearSel?'':' on')+'" data-y=""><div class="y">Todos</div><div class="s muted">'+keys.length+' meses</div></button>'+yl.map(function(y){
+    return '<button class="ycard'+(yearSel===y?' on':'')+'" data-y="'+y+'"><div class="y">'+y+'</div><div class="s '+cls(yrs[y])+'">'+PF.fmt(yrs[y])+'</div></button>';
+  }).join('')):'';
+  if(yearSel) keys=keys.filter(function(k){ return k.slice(0,4)===yearSel; });
   document.querySelectorAll('#sortHead th').forEach(function(th){
     var on=th.dataset.s===sortKey;
     th.className='sortable'+(on?' on':'');
@@ -375,6 +394,9 @@ function renderTable(){
     return '<tr><td>'+mesLabel(k)+'</td><td>'+PF.fmt(o.ing)+'</td><td>'+PF.fmt(o.gas)+'</td><td class="'+cls(o.ahorro)+'">'+PF.fmt(o.ahorro)+'</td><td class="'+cls(o.inv)+'">'+PF.fmt(o.inv)+'</td><td class="'+cls(o.ganado)+'"><b>'+PF.fmt(o.ganado)+'</b></td></tr>';
   }).join('') || '<tr><td colspan="6" class="empty">Sin datos todavía.</td></tr>';
 }
+document.getElementById('ycards').addEventListener('click',function(e){
+  var b=e.target.closest('.ycard'); if(!b) return; yearSel=b.dataset.y||null; renderTable();
+});
 document.getElementById('sortHead').addEventListener('click',function(e){
   var th=e.target.closest('th'); if(!th) return;
   var k=th.dataset.s;

@@ -92,6 +92,9 @@
   .chip{display:inline-flex;align-items:center;gap:4px;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:600;}
   .chip.tag-chip{background:#3a3f54;color:#aab4ff;}
   .chip.persona-chip{background:#3a2a3a;color:#e0aaff;}
+  button.pers-btn{border:none;cursor:pointer;font-family:inherit;}
+  button.pers-btn:hover{filter:brightness(1.25);}
+  button.pers-btn.paid{background:#1f4a2f;color:var(--green);}
   .chip .remove{cursor:pointer;opacity:0.6;font-size:14px;line-height:1;}
   .chip .remove:hover{opacity:1;}
   .chip-input{border:none;background:transparent;color:var(--text);font-size:13px;outline:none;min-width:80px;flex:1;padding:2px;}
@@ -325,6 +328,28 @@
     #gastosBody td:nth-child(8) .actions button{padding:3px 10px;}
   }
 
+  .ed-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start;}
+  @media(max-width:1000px){ .ed-grid{grid-template-columns:1fr;} .ed-right{order:-1;} }
+  .ed-right{position:sticky;top:62px;}
+  @media(max-width:1000px){ .ed-right{position:static;} }
+  .ed-sel{margin-bottom:0;padding:14px 16px;}
+  .ed-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+  .ed-bar button{font-size:12px;padding:4px 10px;}
+  .ed-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer;line-height:1.25;}
+  .ed-item:last-child{border-bottom:none;}
+  .ed-item:hover{background:rgba(255,255,255,.04);}
+  .ed-item.sel{background:rgba(200,240,96,.08);}
+  .ed-item input{flex:none;width:auto;margin:0;}
+  .ed-main{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;}
+  .ed-main .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;}
+  .ed-main .tg{display:flex;gap:3px;flex:none;}
+  .ed-main .tg span{font-size:10px;padding:0 6px;border-radius:10px;background:#2a2f4a;color:#aab4ff;white-space:nowrap;}
+  .ed-meta{font-size:10px;color:var(--muted);white-space:nowrap;}
+  .ed-item .gs-imp{font-size:12px;}
+  #edSelList{max-height:48vh;overflow-y:auto;border-top:1px solid var(--border);}
+  #edSelList .ed-item{cursor:default;}
+  #edSelList .x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 4px;}
+  #edSelList .x:hover{color:var(--red);}
   /* análisis en vista grid */
   #gtab-analisis .card{ margin-top:0; }
 
@@ -351,6 +376,10 @@
 <script src="nav.js"></script>
 <script src="datos.js"></script>
 <script src="shared.js"></script>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0f11">
 </head>
 <body>
 
@@ -360,6 +389,7 @@
   <nav class="nav">
     <div class="nav-item active" data-gtab="meses"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>Meses</div>
     <div class="nav-item" data-gtab="analisis"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5a1.99 1.99 0 011.41.59l7 7a2 2 0 010 2.82l-5 5a2 2 0 01-2.82 0l-7-7A2 2 0 013 8V5a2 2 0 012-2z"/></svg>An&#xE1;lisis</div>
+    <div class="nav-item" data-gtab="edicion"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.4-9.4a2 2 0 112.8 2.8L11.8 15H9v-2.8l8.6-8.6z"/></svg><span>Edición</span></div>
     <div class="nav-item" data-gtab="estadisticas"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Estad&#xED;sticas</div>
   </nav>
   <div class="sidebar-bottom"><div id="syncStatus"></div></div>
@@ -447,6 +477,36 @@
   </div>
 
   <!-- Tab Estadísticas -->
+  <div class="gtab-panel" id="gtab-edicion" style="display:none;">
+    <div class="ed-grid">
+      <div class="ed-left">
+        <div class="card" style="padding:14px 16px;">
+          <h2 style="margin-bottom:6px;">Edici&#xF3;n en bloque</h2>
+          <p class="small" style="margin-bottom:10px;">Busca por nombre o tag y marca gastos para a&#xF1;adir o quitar tags a todos a la vez. Lo seleccionado se ve siempre a la derecha.</p>
+          <input type="search" id="edSearch" placeholder="Buscar por nombre o tag..." autocomplete="off" style="width:100%;box-sizing:border-box;">
+          <div class="ed-bar"><button class="secondary" id="edAll">Seleccionar todos los resultados</button><span class="small" id="edResTitle"></span></div>
+        </div>
+        <div class="card" id="edResCard" style="display:none;padding:6px 10px;"><div id="edRes"></div></div>
+      </div>
+      <div class="ed-right">
+        <div class="card ed-sel" id="edSelCard">
+          <h2 style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;"><span id="edSelN">Seleccionados (0)</span><button class="secondary" id="edNone" style="font-size:11px;padding:3px 10px;display:none;">Limpiar</button></h2>
+          <div id="edEmpty" class="small">Marca gastos en los resultados para editarlos en bloque.</div>
+          <div id="edAct" style="display:none;">
+            <div class="small" style="margin-bottom:5px;">Tags (&#x2715; lo quita de todos):</div>
+            <div class="an-chips" id="edTagsIn" style="margin-bottom:10px;"></div>
+            <div style="display:flex;gap:6px;margin-bottom:12px;">
+              <input id="edAddInput" list="edTagList" placeholder="A&#xF1;adir tag (separa con comas)" autocomplete="off" style="flex:1;min-width:0;">
+              <datalist id="edTagList"></datalist>
+              <button id="edAddBtn" style="white-space:nowrap;">+ A&#xF1;adir</button>
+            </div>
+            <div id="edSelList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="gtab-panel" id="gtab-estadisticas" style="display:none;">
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <h2 style="margin:0;">Estad&#xED;sticas</h2>
@@ -668,8 +728,8 @@ function toRows(){
     [['fijo',m.gastosFijos],['otro',m.gastosOtros]].forEach(function(p){
       (p[1]||[]).forEach(function(g){
         r.gas[g.id]={ id:g.id, mes:mk, tipo:p[0], fecha:nz(g.fecha), descripcion:g.descripcion||'', nota:g.nota||'',
-          tags:g.tags||[], importe:Number(g.importe)||0, deuda_tipo:g.deudaTipo||'ninguna', deuda_importe:Number(g.deudaImporte)||0,
-          deuda_estado:g.deudaEstado||'pendiente', personas:g.personas||[], banco_id:nz(g.bancoId) };
+          tags:(g.tags||[]).slice(), importe:Number(g.importe)||0, deuda_tipo:g.deudaTipo||'ninguna', deuda_importe:Number(g.deudaImporte)||0,
+          deuda_estado:g.deudaEstado||'pendiente', personas:(g.personas||[]).slice(), personas_pagadas:(g.personasPagadas||[]).slice(), banco_id:nz(g.bancoId) };
       });
     });
   });
@@ -685,11 +745,20 @@ function fromRows(meses, ings, gas){
   gas.forEach(function(g){
     if(!d[g.mes]) return;
     var o={ id:g.id, fecha:g.fecha||'', descripcion:g.descripcion||'', nota:g.nota||'', tags:g.tags||[], importe:Number(g.importe)||0,
-      deudaTipo:g.deuda_tipo, deudaImporte:Number(g.deuda_importe)||0, deudaEstado:g.deuda_estado, personas:g.personas||[], bancoId:g.banco_id||null };
+      deudaTipo:g.deuda_tipo, deudaImporte:Number(g.deuda_importe)||0, deudaEstado:g.deuda_estado, personas:g.personas||[], personasPagadas:(g.personas_pagadas&&g.personas_pagadas.length)?g.personas_pagadas:((g.deuda_estado==='pagado'&&(g.personas||[]).length)?g.personas.slice():[]), bancoId:g.banco_id||null };
     (g.tipo==='fijo'?d[g.mes].gastosFijos:d[g.mes].gastosOtros).push(o);
   });
   return d;
 }
+// Deuda por persona: personasPagadas = personas que ya han saldado su parte
+function pagadasDe(g){ var ps=g.personas||[]; return (g.personasPagadas||[]).filter(function(p){ return ps.indexOf(p)>-1; }); }
+function cobradaDe(g){ // parte de la deuda ya saldada
+  var imp=Number(g.deudaImporte||0), n=(g.personas||[]).length;
+  if(n) return imp*pagadasDe(g).length/n;
+  return g.deudaEstado==='pagado'?imp:0;
+}
+function pendienteDe(g){ return Number(g.deudaImporte||0)-cobradaDe(g); }
+function estadoDerivado(g){ var n=(g.personas||[]).length; return n?(pagadasDe(g).length===n?'pagado':'pendiente'):(g.deudaEstado||'pendiente'); }
 function save(){ dirty=true; flush(); }
 async function flush(){
   if(flushing) return;
@@ -725,6 +794,7 @@ async function flush(){
     }
   }catch(e){
     setSync('⚠ No se pudo guardar: '+String(e.message).substring(0,120),true);
+    if(/personas_pagadas/.test(String(e.message))) PF.toast('Falta ejecutar el SQL actualizado en Supabase (columna personas_pagadas).','err');
     PF.toast('No se pudo guardar en la nube. Se reintentará al siguiente cambio.','err');
   }
   flushing=false;
@@ -787,11 +857,11 @@ function calcMonth(key){
   var allG=[...m.gastosFijos,...m.gastosOtros];
   var salario=m.ingresos.reduce(function(s,i){ return s+Number(i.importe||0); },0);
   var total=m.gastosFijos.reduce(function(s,g){ return s+Number(g.importe||0); },0)+m.gastosOtros.reduce(function(s,g){ return s+Number(g.importe||0); },0);
-  var cobrado=allG.filter(function(g){ return g.deudaTipo==='me_deben'&&g.deudaEstado==='pagado'; }).reduce(function(s,g){ return s+Number(g.deudaImporte||0); },0);
+  var cobrado=allG.filter(function(g){ return g.deudaTipo==='me_deben'; }).reduce(function(s,g){ return s+cobradaDe(g); },0);
   var neto=total-cobrado;
   var ahorro=salario-neto;
-  var meDeben=allG.filter(function(g){ return g.deudaTipo==='me_deben'&&g.deudaEstado!=='pagado'; }).reduce(function(s,g){ return s+Number(g.deudaImporte||0); },0);
-  var debo=allG.filter(function(g){ return g.deudaTipo==='debo'&&g.deudaEstado!=='pagado'; }).reduce(function(s,g){ return s+Number(g.deudaImporte||0); },0);
+  var meDeben=allG.filter(function(g){ return g.deudaTipo==='me_deben'; }).reduce(function(s,g){ return s+pendienteDe(g); },0);
+  var debo=allG.filter(function(g){ return g.deudaTipo==='debo'; }).reduce(function(s,g){ return s+pendienteDe(g); },0);
   return {salario,total,neto,ahorro,meDeben,debo};
 }
 function updateSelUI(){
@@ -1103,17 +1173,21 @@ function renderGastos(){
     if(selectedIds.has(g.id)) tr.style.background='rgba(91,141,239,0.08)';
     var tagsHtml=(g.tags||[]).map(function(t){ return '<span class="chip tag-chip">'+t+'</span>'; }).join('');
     var importeHtml=fmt(g.importe);
-    if(g.deudaTipo==='me_deben'&&g.deudaEstado==='pagado'&&g.deudaImporte>0){
-      importeHtml+='<span class="neto-badge">→ '+fmt(Number(g.importe)-Number(g.deudaImporte))+'</span>';
+    if(g.deudaTipo==='me_deben'&&cobradaDe(g)>0){
+      importeHtml+='<span class="neto-badge">→ '+fmt(Number(g.importe)-cobradaDe(g))+'</span>';
     }
-    var personasChips=(g.personas||[]).map(function(p){ return '<span class="chip persona-chip">'+p+'</span>'; }).join('');
+    var pagadasG=pagadasDe(g), conPers=(g.personas||[]).length>0;
+    var personasChips=(g.personas||[]).map(function(p,pi){
+      var paid=pagadasG.indexOf(p)>-1;
+      return '<button class="chip persona-chip pers-btn'+(paid?' paid':'')+'" title="'+(paid?'Saldado — clic para marcar como pendiente':'Clic para marcar como saldado')+'" onclick="togglePersona(\''+g.tipo+'\',\''+g.id+'\','+pi+')">'+(paid?'\u2713 ':'')+esc(p)+'</button>';
+    }).join('');
+    function estadoBtn(cls,txt,tip){ return '<button class="estado-btn '+cls+'" title="'+tip+'" onclick="toggleDeuda(\''+g.tipo+'\',\''+g.id+'\')">'+txt+'</button>'; }
     var deudaHtml='<span class="small">—</span>';
-    if(g.deudaTipo==='me_deben'){
-      var cobrado=g.deudaEstado==='pagado';
-      deudaHtml='<div><div><span class="pos">Me deben '+fmt(g.deudaImporte)+'</span>'+(cobrado?'<button class="estado-btn tag-cobrado" title="Clic para marcar como pendiente" onclick="toggleDeuda(\''+g.tipo+'\',\''+g.id+'\')">Cobrado</button>':'<button class="estado-btn tag-pendiente" title="Clic para marcar como cobrado" onclick="toggleDeuda(\''+g.tipo+'\',\''+g.id+'\')">Pendiente</button>')+'</div>'+(personasChips?'<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">'+personasChips+'</div>':'')+'</div>';
-    } else if(g.deudaTipo==='debo'){
-      var pagado=g.deudaEstado==='pagado';
-      deudaHtml='<div><div><span class="neg">Debo '+fmt(g.deudaImporte)+'</span>'+(pagado?'<button class="estado-btn tag-pagado" title="Clic para marcar como pendiente" onclick="toggleDeuda(\''+g.tipo+'\',\''+g.id+'\')">Pagado</button>':'<button class="estado-btn tag-pendiente" title="Clic para marcar como pagado" onclick="toggleDeuda(\''+g.tipo+'\',\''+g.id+'\')">Pendiente</button>')+'</div>'+(personasChips?'<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">'+personasChips+'</div>':'')+'</div>';
+    if(g.deudaTipo==='me_deben'||g.deudaTipo==='debo'){
+      var me=g.deudaTipo==='me_deben', done=estadoDerivado(g)==='pagado';
+      deudaHtml='<div><div><span class="'+(me?'pos':'neg')+'">'+(me?'Me deben ':'Debo ')+fmt(g.deudaImporte)+'</span>'+
+        (conPers?'':(done?estadoBtn(me?'tag-cobrado':'tag-pagado',me?'Cobrado':'Pagado','Clic para marcar como pendiente'):estadoBtn('tag-pendiente','Pendiente','Clic para marcar como saldado')))+'</div>'+
+        (personasChips?'<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">'+personasChips+'</div>':'')+'</div>';
     }
     var notaIconHtml=g.nota?'<span class="nota-icon" data-nota="'+g.nota.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'">📝</span>':'';
     var checked=selectedIds.has(g.id)?'checked':'';
@@ -1187,7 +1261,7 @@ function startTagRename(tag,labelSpan){
 var selectedAnalysisPers=new Set(), analysisMode='and', analysisPeriod='all', tagsShowAll=false;
 function anGastoReal(g){
   var imp=Number(g.importe||0);
-  if(g.deudaTipo==='me_deben'&&g.deudaEstado==='pagado') return imp-Number(g.deudaImporte||0);
+  if(g.deudaTipo==='me_deben') return imp-cobradaDe(g);
   return imp;
 }
 function anPeriodMonths(){
@@ -1295,10 +1369,8 @@ function renderAnalysis(){
   var total=0,byMonth={},meDeben=0,debo=0;
   hits.forEach(function(x){
     var r=anGastoReal(x.g); total+=r; byMonth[x.mes]=(byMonth[x.mes]||0)+r;
-    if(x.g.deudaEstado!=='pagado'){
-      if(x.g.deudaTipo==='me_deben') meDeben+=Number(x.g.deudaImporte||0);
-      if(x.g.deudaTipo==='debo') debo+=Number(x.g.deudaImporte||0);
-    }
+    if(x.g.deudaTipo==='me_deben') meDeben+=pendienteDe(x.g);
+    if(x.g.deudaTipo==='debo') debo+=pendienteDe(x.g);
   });
   var nm=Object.keys(byMonth).length;
   document.getElementById('analysisTotal').textContent=fmt(total);
@@ -1355,9 +1427,13 @@ function renderAnalysis(){
 var DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 function gastoRealS(g){
   var imp=Number(g.importe||0);
-  if(g.deudaTipo==='me_deben'&&g.deudaEstado==='pagado') imp-=Number(g.deudaImporte||0);
+  if(g.deudaTipo==='me_deben') imp-=cobradaDe(g);
   return imp;
 }
+var statsOwn=true;
+document.getElementById('statsRoot').addEventListener('change',function(e){
+  if(e.target.id==='statsOwnChk'){ statsOwn=e.target.checked; renderStats(); }
+});
 function renderStats(){
   var root=document.getElementById('statsRoot'), sel=document.getElementById('statsPeriod');
   var months=getSortedMonths();
@@ -1389,7 +1465,7 @@ function renderStats(){
   all.forEach(function(x){
     var g=x.g, real=gastoRealS(g);
     if(x.tipo==='fijo') fijos+=real; else otros+=real;
-    if(g.deudaTipo==='me_deben'&&g.deudaEstado==='pagado') cobrado+=Number(g.deudaImporte||0);
+    if(g.deudaTipo==='me_deben') cobrado+=cobradaDe(g);
     if(g.fecha){
       var d=new Date(g.fecha+'T12:00:00'); if(!isNaN(d)){ var i=(d.getDay()+6)%7; byDow[i]+=real; }
     }
@@ -1451,16 +1527,18 @@ function renderStats(){
   var top=biggest.slice(0,10).map(function(x){
     return '<div class="rank-row"><span>'+esc(x.g.descripcion||'(sin descripción)')+' <span class="rn">'+fmtFecha(x.g.fecha)+'</span></span><span class="num bar-val" style="min-width:0;">'+fmt(gastoRealS(x.g))+'</span></div>';
   }).join('');
-  var groups={};
+  var tagG={};
   all.forEach(function(x){
-    var k=(x.g.descripcion||'').trim().toLowerCase(); if(!k) return;
-    groups[k]=groups[k]||{name:x.g.descripcion.trim(),n:0,tot:0}; groups[k].n++; groups[k].tot+=gastoRealS(x.g);
+    if(!statsOwn && x.tipo==='fijo') return;
+    (x.g.tags||[]).forEach(function(tg){
+      tagG[tg]=tagG[tg]||{name:tg,n:0,tot:0}; tagG[tg].n++; tagG[tg].tot+=gastoRealS(x.g);
+    });
   });
-  var freq=Object.keys(groups).map(function(k){ return groups[k]; }).filter(function(o){ return o.n>1; }).sort(function(a,b){ return b.tot-a.tot; }).slice(0,10).map(function(o){
+  var freq=Object.keys(tagG).map(function(k){ return tagG[k]; }).sort(function(a,b){ return b.n-a.n || b.tot-a.tot; }).slice(0,12).map(function(o){
     return '<div class="rank-row"><span>'+esc(o.name)+' <span class="rn">× '+o.n+'</span></span><span class="num bar-val" style="min-width:0;">'+fmt(o.tot)+'</span></div>';
   }).join('');
   html+='<div class="two-col"><div class="card"><h2>10 gastos más grandes</h2>'+(top||'<div class="empty">Sin gastos.</div>')+'</div>'+
-    '<div class="card"><h2>Gastos que más se repiten</h2>'+(freq||'<div class="empty">Aún no hay gastos repetidos.</div>')+'</div></div>';
+    '<div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">Tags que más se repiten <label class="small" style="font-weight:400;cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="statsOwnChk"'+(statsOwn?' checked':'')+'> Incluir gastos fijos</label></h2>'+(freq||'<div class="empty">Aún no hay tags en los gastos.</div>')+'</div></div>';
 
   root.innerHTML=html;
 }
@@ -1471,6 +1549,15 @@ window.toggleDeuda=function(tipo,id){
   var list=tipo==='fijo'?data[currentMonth].gastosFijos:data[currentMonth].gastosOtros;
   var g=list.find(function(x){ return x.id===id; });
   g.deudaEstado=g.deudaEstado==='pagado'?'pendiente':'pagado';
+  save(); renderSummary(); renderGastos();
+};
+window.togglePersona=function(tipo,id,idx){
+  var list=tipo==='fijo'?data[currentMonth].gastosFijos:data[currentMonth].gastosOtros;
+  var g=list.find(function(x){ return x.id===id; }), p=(g.personas||[])[idx];
+  if(p==null) return;
+  var pp=pagadasDe(g), i=pp.indexOf(p);
+  if(i>-1) pp.splice(i,1); else pp.push(p);
+  g.personasPagadas=pp; g.deudaEstado=estadoDerivado(g);
   save(); renderSummary(); renderGastos();
 };
 window.editGasto=function(tipo,id){ openModal(tipo,id); };
@@ -1507,6 +1594,14 @@ document.getElementById('selDeleteBtn').addEventListener('click',function(){
   save(); renderSummary(); renderGastos();
 });
 
+function cloneGasto(g,targetKey){
+  return Object.assign({},g,{id:'g_'+Date.now()+'_'+Math.floor(Math.random()*10000),fecha:dateInMonth(g.fecha,targetKey),tags:(g.tags||[]).slice(),personas:(g.personas||[]).slice(),personasPagadas:(g.personasPagadas||[]).slice()});
+}
+function dateInMonth(fecha,targetKey){
+  var tp=targetKey.split('-').map(Number), last=new Date(tp[0],tp[1],0).getDate();
+  var day=fecha?Math.min(parseInt(String(fecha).slice(8,10),10)||1,last):1;
+  return targetKey+'-'+String(day).padStart(2,'0');
+}
 function doCopyToMonth(targetKey){
   copyMonthDropdown.classList.remove('open'); copyMonthSub.classList.remove('open');
   ensureMonth(targetKey);
@@ -1514,11 +1609,11 @@ function doCopyToMonth(targetKey){
   var dst=data[targetKey];
   m.gastosFijos.forEach(function(g){
     if(!selectedIds.has(g.id)) return;
-    dst.gastosFijos.push(Object.assign({},g,{id:'g_'+Date.now()+'_'+Math.floor(Math.random()*10000)}));
+    dst.gastosFijos.push(cloneGasto(g,targetKey));
   });
   m.gastosOtros.forEach(function(g){
     if(!selectedIds.has(g.id)) return;
-    dst.gastosOtros.push(Object.assign({},g,{id:'g_'+Date.now()+'_'+Math.floor(Math.random()*10000)}));
+    dst.gastosOtros.push(cloneGasto(g,targetKey));
   });
   save();
   var nCopied=selectedIds.size;
@@ -1703,7 +1798,9 @@ document.getElementById('m_desc').addEventListener('paste',function(e){
   setTimeout(function(){ autoFillTagsFromDesc(document.getElementById('m_desc').value); },0);
 });
 
+var modalEstadoInit=null, modalPagadasInit=[];
 function openModal(tipo,id){
+  modalEstadoInit=null; modalPagadasInit=[];
   tipo=tipo||'otro'; editingTipo=tipo; editingId=id||null;
   document.getElementById('modalTitle').textContent=id?'Editar gasto':'Añadir gasto';
   currentTags.length=0; currentPersonas.length=0;
@@ -1716,14 +1813,17 @@ function openModal(tipo,id){
     document.getElementById('m_importe').value=g.importe||'';
     document.getElementById('m_deudaTipo').value=g.deudaTipo||'ninguna';
     document.getElementById('m_deudaImporte').value=g.deudaImporte||'';
-    document.getElementById('m_deudaEstado').value=g.deudaEstado||'pendiente';
+    document.getElementById('m_deudaEstado').value=estadoDerivado(g); modalEstadoInit=estadoDerivado(g); modalPagadasInit=pagadasDe(g);
     document.getElementById('m_nota').value=g.nota||'';
     (g.tags||[]).forEach(function(t){ currentTags.push(t); });
     (g.personas||[]).forEach(function(p){ currentPersonas.push(p); });
   } else {
     var parts=currentMonth.split('-');
     document.getElementById('m_tipo').value=tipo;
-    document.getElementById('m_fecha').value=parts[0]+'-'+parts[1]+'-01';
+    var ymNow=getCurrentYM(), nowD=new Date();
+    document.getElementById('m_fecha').value=(+parts[0]===ymNow.y&&+parts[1]===ymNow.m)
+      ? parts[0]+'-'+parts[1]+'-'+String(nowD.getDate()).padStart(2,'0')
+      : parts[0]+'-'+parts[1]+'-01';
     document.getElementById('m_desc').value='';
     document.getElementById('m_importe').value='';
     document.getElementById('m_deudaTipo').value='ninguna';
@@ -1787,6 +1887,12 @@ document.getElementById('modalSaveBtn').addEventListener('click',function(){
     deudaEstado: document.getElementById('m_deudaEstado').value,
     personas: [...currentPersonas]
   };
+  // Personas que ya han saldado: si no se toca el estado se conservan; si se cambia, se marca todo o nada
+  var estSel=gasto.deudaEstado;
+  if(gasto.personas.length){
+    gasto.personasPagadas=(estSel===modalEstadoInit)?modalPagadasInit.filter(function(p){ return gasto.personas.indexOf(p)>-1; }):(estSel==='pagado'?gasto.personas.slice():[]);
+    gasto.deudaEstado=gasto.personasPagadas.length===gasto.personas.length?'pagado':'pendiente';
+  } else gasto.personasPagadas=[];
   if(editingId){
     if(nuevoTipo!==editingTipo){
       var oldList=editingTipo==='fijo'?data[currentMonth].gastosFijos:data[currentMonth].gastosOtros;
@@ -1811,6 +1917,79 @@ document.getElementById('modalSaveBtn').addEventListener('click',function(){
 initChipSystems();
 gridYear=getCurrentYM().y;
 
+// ── EDICIÓN EN BLOQUE ───────────────────────────────────────────────
+var edSel={}; // id -> {mes,g}
+function edResults(){
+  var q=document.getElementById('edSearch').value;
+  return q.trim()?searchGastos(q):[];
+}
+function edRow(x,withX){
+  var g=x.g;
+  return '<div class="ed-item'+(withX?'':(edSel[g.id]?' sel':''))+'" data-id="'+esc(g.id)+'">'+(withX?'':'<input type="checkbox"'+(edSel[g.id]?' checked':'')+'>')+
+    '<div class="ed-main"><span class="d">'+esc(g.descripcion||'(sin descripción)')+'</span>'+((g.tags||[]).length?'<span class="tg">'+g.tags.map(function(tg){ return '<span>'+esc(tg)+'</span>'; }).join('')+'</span>':'')+'</div>'+
+    '<span class="ed-meta">'+esc(g.fecha?fmtFecha(g.fecha):'')+' · '+esc(monthLabel(x.mes).replace(/ (\d{4})$/,' $1'))+'</span><span class="gs-imp">'+fmt(g.importe)+'</span>'+(withX?'<button class="x" data-del="'+esc(g.id)+'" title="Quitar de la selección">✕</button>':'')+'</div>';
+}
+function renderEdicion(){
+  var res=edResults(), box=document.getElementById('edRes'), card=document.getElementById('edResCard');
+  var q=document.getElementById('edSearch').value.trim();
+  card.style.display=q?'block':'none';
+  document.getElementById('edResTitle').textContent=q?res.length+' resultado'+(res.length!==1?'s':''):'';
+  box.innerHTML=res.slice(0,400).map(function(x){ return edRow(x,false); }).join('')+(res.length>400?'<div class="gs-empty">Mostrando 400 de '+res.length+'. Afina la búsqueda.</div>':'')+(q&&!res.length?'<div class="gs-empty">Sin resultados</div>':'');
+  renderEdSel();
+}
+function renderEdSel(){
+  var ids=Object.keys(edSel), act=document.getElementById('edAct');
+  document.getElementById('edSelN').textContent='Seleccionados ('+ids.length+')';
+  document.getElementById('edNone').style.display=ids.length?'':'none';
+  document.getElementById('edEmpty').style.display=ids.length?'none':'block';
+  act.style.display=ids.length?'block':'none';
+  if(!ids.length) return;
+  var cnt={}; ids.forEach(function(id){ (edSel[id].g.tags||[]).forEach(function(tg){ cnt[tg]=(cnt[tg]||0)+1; }); });
+  var el=document.getElementById('edTagsIn'); el.innerHTML='';
+  var keys=Object.keys(cnt).sort();
+  if(!keys.length) el.innerHTML='<span class="small">Ninguno todavía.</span>';
+  keys.forEach(function(tg){
+    var c=document.createElement('span'); c.className='an-chip'; c.textContent=tg+(cnt[tg]<ids.length?' ('+cnt[tg]+'/'+ids.length+')':'');
+    var b=document.createElement('button'); b.textContent='✕'; b.title='Quitar de todos los seleccionados';
+    b.addEventListener('click',function(){ edRemoveTag(tg); });
+    c.appendChild(b); el.appendChild(c);
+  });
+  document.getElementById('edTagList').innerHTML=getAllTags().map(function(tg){ return '<option value="'+esc(tg)+'">'; }).join('');
+  document.getElementById('edSelList').innerHTML=ids.map(function(id){ return edRow({g:edSel[id].g,mes:edSel[id].mes},true); }).join('');
+}
+function edAddTags(){
+  var inp=document.getElementById('edAddInput');
+  var tags=inp.value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+  var ids=Object.keys(edSel); if(!tags.length||!ids.length) return;
+  var changed=0;
+  ids.forEach(function(id){
+    var g=edSel[id].g; g.tags=g.tags||[];
+    tags.forEach(function(tg){ if(g.tags.indexOf(tg)<0){ g.tags.push(tg); changed++; } });
+  });
+  inp.value=''; save(); renderEdicion();
+  PF.toast(changed?('Tag'+(tags.length>1?'s':'')+' añadido'+(tags.length>1?'s':'')+' en '+ids.length+' gasto'+(ids.length!==1?'s':'')):'Ya tenían esos tags','ok');
+}
+function edRemoveTag(tg){
+  var ids=Object.keys(edSel), n=0;
+  ids.forEach(function(id){ var g=edSel[id].g, i=(g.tags||[]).indexOf(tg); if(i>-1){ g.tags.splice(i,1); n++; } });
+  save(); renderEdicion(); PF.toast('Tag «'+tg+'» quitado de '+n+' gasto'+(n!==1?'s':''),'ok');
+}
+document.getElementById('edSearch').addEventListener('input',renderEdicion);
+document.getElementById('edRes').addEventListener('click',function(e){
+  var it=e.target.closest('.ed-item'); if(!it) return;
+  var id=it.dataset.id;
+  if(edSel[id]) delete edSel[id];
+  else { var f=edResults().filter(function(x){ return String(x.g.id)===id; })[0]; if(f) edSel[id]={mes:f.mes,g:f.g}; }
+  renderEdicion();
+});
+document.getElementById('edSelList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-del]'); if(!b) return; delete edSel[b.dataset.del]; renderEdicion();
+});
+document.getElementById('edAll').addEventListener('click',function(){ edResults().forEach(function(x){ edSel[x.g.id]={mes:x.mes,g:x.g}; }); renderEdicion(); });
+document.getElementById('edNone').addEventListener('click',function(){ edSel={}; renderEdicion(); });
+document.getElementById('edAddBtn').addEventListener('click',edAddTags);
+document.getElementById('edAddInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); edAddTags(); } });
+
 document.querySelectorAll('[data-gtab]').forEach(function(btn){
   btn.addEventListener('click',function(){
     var target=btn.getAttribute('data-gtab');
@@ -1821,6 +2000,7 @@ document.querySelectorAll('[data-gtab]').forEach(function(btn){
     if(panel){ panel.style.display='block'; panel.classList.add('active'); }
     if(target==='analisis') renderAnalysis();
     if(target==='estadisticas') renderStats();
+    if(target==='edicion') renderEdicion();
   });
 });
 
@@ -1885,7 +2065,7 @@ async function loadAll(){
   renderGrid();
 }
 
-PF.afterGastosImport=function(){ loadAll().then(function(){ if(document.getElementById('viewDetail').style.display==='block' && data[currentMonth]){ renderIngresos(); renderSummary(); renderGastos(); } renderAnalysis(); if(document.getElementById('gtab-estadisticas').classList.contains('active')) renderStats(); }); };
+PF.afterGastosImport=function(){ edSel={}; loadAll().then(function(){ if(document.getElementById('viewDetail').style.display==='block' && data[currentMonth]){ renderIngresos(); renderSummary(); renderGastos(); } renderAnalysis(); if(document.getElementById('gtab-estadisticas').classList.contains('active')) renderStats(); }); };
 PF.syncNow=PF.afterGastosImport;
 PF.init({ onReady: loadAll });
 

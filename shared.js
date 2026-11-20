@@ -144,7 +144,10 @@
   // Efecto real en caja de un gasto: importe menos lo que ya me han devuelto
   PF.gastoNeto = function (g) {
     var imp = Number(g.importe || 0);
-    if (g.deuda_tipo === 'me_deben' && g.deuda_estado === 'pagado') imp -= Number(g.deuda_importe || 0);
+    if (g.deuda_tipo === 'me_deben') {
+      var ps = g.personas || [], pp = (g.personas_pagadas && g.personas_pagadas.length) ? g.personas_pagadas : (g.deuda_estado === 'pagado' ? ps : []), paid = pp.filter(function (p) { return ps.indexOf(p) > -1; }).length, di = Number(g.deuda_importe || 0);
+      imp -= ps.length ? di * paid / ps.length : (g.deuda_estado === 'pagado' ? di : 0);
+    }
     return imp;
   };
   PF.fechaGasto = function (r) { return (r.fecha || (r.mes + '-01')).substring(0, 10); };
@@ -199,7 +202,7 @@
   };
 
   // Saldo actual de cada banco. Devuelve {id: {saldo, caja, invertido}}
-  PF.saldos = function (bancos, ingresos, gastos, invest, hasta) {
+  PF.saldos = function (bancos, ingresos, gastos, invest, hasta, transfers) {
     var hoy = hasta || PF.today(), out = {}, pr = PF.principal(bancos);
     bancos.forEach(function (b) {
       var f = b.saldo_fecha, s = Number(b.saldo_base || 0);
@@ -207,6 +210,13 @@
         ingresos.forEach(function (r) { var d = PF.fechaGasto(r); if (d > f && d <= hoy) s += Number(r.importe || 0); });
         gastos.forEach(function (r) { var d = PF.fechaGasto(r); if (d > f && d <= hoy) s -= PF.gastoNeto(r); });
       }
+      // Transferencias entre cuentas: restan del origen y suman al destino (solo desde la fecha de saldo base)
+      (transfers || []).forEach(function (x) {
+        var d = (x.fecha || '').substring(0, 10), imp = Number(x.importe || 0);
+        if (!(d > f && d <= hoy)) return;
+        if (x.origen_id === b.id) s -= imp;
+        if (x.destino_id === b.id) s += imp;
+      });
       var o = { saldo: s, caja: s, invertido: 0 };
       if (b.tipo === 'inversion' && invest) {
         var inv = PF.invest(hasta ? invest.rows.filter(function (r) { return (r.Fecha || '').substring(0, 10) <= hasta; }) : invest.rows, f);
@@ -219,13 +229,15 @@
 
   // Evolución del patrimonio. Devuelve {dates, monthly, total, cuentas, broker, bank:{id:[...]}} o null si no hay datos.
   // Hasta la fecha de saldo de cada banco se muestra su saldo base (no se conoce el histórico anterior).
-  PF.history = function (bancos, ingresos, gastos, rows) {
+  PF.history = function (bancos, ingresos, gastos, rows, transfers) {
+    transfers = transfers || [];
     if (!bancos.length) return null;
     var hoy = PF.today();
     // Primer día con datos: el más antiguo entre saldos base, ingresos, gastos y movimientos de inversión
     var cand = bancos.map(function (b) { return b.saldo_fecha; });
     ingresos.concat(gastos).forEach(function (r) { cand.push(PF.fechaGasto(r)); });
     rows.forEach(function (r) { if (r.Fecha) cand.push(String(r.Fecha).substring(0, 10)); });
+    transfers.forEach(function (x) { if (x.fecha) cand.push(String(x.fecha).substring(0, 10)); });
     var start = cand.filter(Boolean).sort()[0];
     if (!start || start > hoy) return null;
     function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -245,7 +257,7 @@
     var out = { dates: dates, monthly: monthly, total: [], cuentas: [], broker: [], bank: {} };
     bancos.forEach(function (b) { out.bank[b.id] = []; });
     dates.forEach(function (dt) {
-      var s = PF.saldos(bancos, ingresos, gastos, { rows: rows }, dt), c = 0, br = 0;
+      var s = PF.saldos(bancos, ingresos, gastos, { rows: rows }, dt, transfers), c = 0, br = 0;
       bancos.forEach(function (b) { out.bank[b.id].push(s[b.id].saldo); if (b.tipo === 'inversion') br += s[b.id].saldo; else c += s[b.id].saldo; });
       out.cuentas.push(c); out.broker.push(br); out.total.push(c + br);
     });

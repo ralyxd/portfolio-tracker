@@ -29,7 +29,7 @@
       if (!out[g.mes]) return;
       (g.tipo === 'fijo' ? out[g.mes].gastosFijos : out[g.mes].gastosOtros).push({
         id: g.id, fecha: g.fecha || '', descripcion: g.descripcion || '', nota: g.nota || '', tags: g.tags || [],
-        importe: num(g.importe), deudaTipo: g.deuda_tipo, deudaImporte: num(g.deuda_importe), deudaEstado: g.deuda_estado, personas: g.personas || []
+        importe: num(g.importe), deudaTipo: g.deuda_tipo, deudaImporte: num(g.deuda_importe), deudaEstado: g.deuda_estado, personas: g.personas || [], personasPagadas: g.personas_pagadas || []
       });
     });
     return out;
@@ -70,7 +70,7 @@
           var id = g.id || rid('g_'); used[id] = 1; add.gas++;
           rowsG.push({ id: id, mes: mk, tipo: p[0], fecha: g.fecha || null, descripcion: g.descripcion || '', nota: g.nota || '',
             tags: Array.isArray(g.tags) ? g.tags : [], importe: num(g.importe), deuda_tipo: g.deudaTipo || 'ninguna', deuda_importe: num(g.deudaImporte),
-            deuda_estado: g.deudaEstado || 'pendiente', personas: Array.isArray(g.personas) ? g.personas : [], banco_id: null });
+            deuda_estado: g.deudaEstado || 'pendiente', personas: Array.isArray(g.personas) ? g.personas : [], personas_pagadas: Array.isArray(g.personasPagadas) ? g.personasPagadas : ((g.deudaEstado === 'pagado' && Array.isArray(g.personas)) ? g.personas : []), banco_id: null });
         });
       });
     });
