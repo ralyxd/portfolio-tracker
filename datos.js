@@ -151,7 +151,7 @@
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'op-ov';
     el.innerHTML = '<div class="op-box">' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h3>Opciones</h3><div class="op-sub">Configuración de la cuenta y de los datos</div></div><button class="op-x" data-a="close" title="Cerrar">✕</button></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h3>Opciones</h3><div class="op-sub">Configuración de la cuenta y de los datos · v' + (window.PF_VERSION || '') + '</div></div><button class="op-x" data-a="close" title="Cerrar">✕</button></div>' +
       '<div class="op-card"><h4>Divisa y niveles</h4>' +
         '<label>Tipo de cambio USD → EUR<input type="number" id="op-rate" step="0.0001" min="0"></label>' +
         '<label>Umbral por nivel de inversión (€)<input type="number" id="op-thr" step="10" min="1"></label>' +

@@ -160,10 +160,11 @@
     var cash = 0;
     moves.forEach(function (m) {
       if (saldoFecha && m.fecha.substring(0, 10) <= saldoFecha) return;
+      if (m.tipo === 'split') return;          // un split no mueve dinero
       if (m.tipo === 'compra') cash -= m.importe + m.commission;
       else cash += m.importe - m.commission;   // venta o dividendo
     });
-    var realizedByMonth = {}, realizedTotal = 0, openCost = 0, openCount = 0;
+    var realizedByMonth = {}, realizedTotal = 0, openCost = 0, openCount = 0, openByTicker = {};
     // Los dividendos son beneficio del mes en que se cobran (neto de retención y comisión)
     moves.forEach(function (m) {
       if (m.tipo !== 'dividendo') return;
@@ -171,11 +172,17 @@
       realizedByMonth[mk] = (realizedByMonth[mk] || 0) + d; realizedTotal += d;
     });
     var by = {};
-    moves.forEach(function (m) { if (m.tipo === 'compra' || m.tipo === 'venta') (by[m.ticker] = by[m.ticker] || []).push(m); });
+    moves.forEach(function (m) { if (m.tipo === 'compra' || m.tipo === 'venta' || m.tipo === 'split') (by[m.ticker] = by[m.ticker] || []).push(m); });
     Object.keys(by).forEach(function (t) {
-      var ops = by[t].slice().sort(function (a, b) { return new Date(a.fecha) - new Date(b.fecha); });
+      var ops = by[t].slice().sort(function (a, b) { return (new Date(a.fecha) - new Date(b.fecha)) || ((b.tipo === 'split') - (a.tipo === 'split')); });
       var queue = [];
       ops.forEach(function (op) {
+        if (op.tipo === 'split') {
+          // Split: cantidad = acciones nuevas, precio = acciones antiguas. Más acciones a menor precio; el coste total no cambia.
+          var k = (op.qty > 0 && op.price > 0) ? op.qty / op.price : 1;
+          queue.forEach(function (l) { l.qty *= k; l.price /= k; l.cpu /= k; });
+          return;
+        }
         if (op.tipo === 'compra') {
           queue.push({ qty: op.qty, price: op.price, cpu: op.qty > 0 ? op.commission / op.qty : 0 });
         } else {
@@ -190,9 +197,44 @@
         }
       });
       var q = queue.reduce(function (s, b) { return s + b.qty; }, 0);
-      if (q > 0.0001) { openCost += queue.reduce(function (s, b) { return s + b.qty * b.price; }, 0); openCount++; }
+      if (q > 0.0001) { var oc = queue.reduce(function (s, b) { return s + b.qty * b.price; }, 0); openCost += oc; openCount++; openByTicker[t] = { qty: q, cost: oc }; }
     });
-    return { cash: cash, openCost: openCost, openCount: openCount, realizedByMonth: realizedByMonth, realizedTotal: realizedTotal };
+    return { cash: cash, openCost: openCost, openCount: openCount, openByTicker: openByTicker, realizedByMonth: realizedByMonth, realizedTotal: realizedTotal };
+  };
+
+  // Beneficio latente de las posiciones abiertas (precio de bolsa − coste). Se guarda en localStorage para que
+  // lo compartan Inicio e Inversiones. Misma lógica que «Ver precios en bolsa» de Inversiones.
+  var FINNHUB_KEY = 'd8qijt1r01qr03njc5j0d8qijt1r01qr03njc5jg';
+  PF.latentCache = function () {
+    try { return JSON.parse(localStorage.getItem('pf_latent') || 'null'); } catch (e) { return null; }
+  };
+  PF.latentTotal = function (cache, openByTicker) {
+    var tot = 0, n = 0, c = cache && cache.byTicker || {};
+    Object.keys(openByTicker || {}).forEach(function (t) {
+      var l = c[t]; if (!l || !(l.priceEur > 0)) return;
+      tot += l.priceEur * openByTicker[t].qty - openByTicker[t].cost; n++;
+    });
+    return { total: tot, n: n, of: Object.keys(openByTicker || {}).length, ts: cache && cache.ts || 0 };
+  };
+  // Descarga precios de las posiciones abiertas. Devuelve la caché actualizada.
+  PF.fetchLatent = async function (openByTicker) {
+    var emps = await PF.sb('Empresas?select=Ticker,Nombre,Tipo');
+    var rate = parseFloat(localStorage.getItem('pf_usd_eur_rate')) || 0.92;
+    var byTicker = {}, targets = [];
+    Object.keys(openByTicker || {}).forEach(function (nombre) {
+      var e = emps.filter(function (x) { return x.Nombre === nombre; })[0];
+      if (e && e.Ticker && (!e.Tipo || e.Tipo === 'Empresa')) targets.push({ nombre: nombre, ticker: e.Ticker });
+    });
+    await Promise.all(targets.map(async function (x) {
+      try {
+        var res = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(x.ticker) + '&token=' + FINNHUB_KEY);
+        if (!res.ok) return; var d = await res.json();
+        if (d && d.c > 0) byTicker[x.nombre] = { priceUsd: d.c, priceEur: d.c * rate };
+      } catch (e) {}
+    }));
+    var cache = { ts: Date.now(), byTicker: byTicker };
+    if (Object.keys(byTicker).length) { try { localStorage.setItem('pf_latent', JSON.stringify(cache)); } catch (e) {} }
+    return Object.keys(byTicker).length ? cache : PF.latentCache();
   };
 
   // Banco que recibe todos los ingresos/gastos: el marcado como principal o, si no hay, la primera cuenta
@@ -202,7 +244,7 @@
   };
 
   // Saldo actual de cada banco. Devuelve {id: {saldo, caja, invertido}}
-  PF.saldos = function (bancos, ingresos, gastos, invest, hasta, transfers) {
+  PF.saldos = function (bancos, ingresos, gastos, invest, hasta, transfers, cobros) {
     var hoy = hasta || PF.today(), out = {}, pr = PF.principal(bancos);
     bancos.forEach(function (b) {
       var f = b.saldo_fecha, s = Number(b.saldo_base || 0);
@@ -217,6 +259,11 @@
         if (x.origen_id === b.id) s -= imp;
         if (x.destino_id === b.id) s += imp;
       });
+      // Cobros (intereses, rentabilidad…): suman a la cuenta en la que se cobran
+      (cobros || []).forEach(function (c) {
+        var d = (c.fecha || '').substring(0, 10);
+        if (c.banco_id === b.id && d > f && d <= hoy) s += Number(c.importe || 0);
+      });
       var o = { saldo: s, caja: s, invertido: 0 };
       if (b.tipo === 'inversion' && invest) {
         var inv = PF.invest(hasta ? invest.rows.filter(function (r) { return (r.Fecha || '').substring(0, 10) <= hasta; }) : invest.rows, f);
@@ -229,8 +276,8 @@
 
   // Evolución del patrimonio. Devuelve {dates, monthly, total, cuentas, broker, bank:{id:[...]}} o null si no hay datos.
   // Hasta la fecha de saldo de cada banco se muestra su saldo base (no se conoce el histórico anterior).
-  PF.history = function (bancos, ingresos, gastos, rows, transfers) {
-    transfers = transfers || [];
+  PF.history = function (bancos, ingresos, gastos, rows, transfers, cobros) {
+    transfers = transfers || []; cobros = cobros || [];
     if (!bancos.length) return null;
     var hoy = PF.today();
     // Primer día con datos: el más antiguo entre saldos base, ingresos, gastos y movimientos de inversión
@@ -238,6 +285,7 @@
     ingresos.concat(gastos).forEach(function (r) { cand.push(PF.fechaGasto(r)); });
     rows.forEach(function (r) { if (r.Fecha) cand.push(String(r.Fecha).substring(0, 10)); });
     transfers.forEach(function (x) { if (x.fecha) cand.push(String(x.fecha).substring(0, 10)); });
+    cobros.forEach(function (x) { if (x.fecha) cand.push(String(x.fecha).substring(0, 10)); });
     var start = cand.filter(Boolean).sort()[0];
     if (!start || start > hoy) return null;
     function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -257,7 +305,7 @@
     var out = { dates: dates, monthly: monthly, total: [], cuentas: [], broker: [], bank: {} };
     bancos.forEach(function (b) { out.bank[b.id] = []; });
     dates.forEach(function (dt) {
-      var s = PF.saldos(bancos, ingresos, gastos, { rows: rows }, dt, transfers), c = 0, br = 0;
+      var s = PF.saldos(bancos, ingresos, gastos, { rows: rows }, dt, transfers, cobros), c = 0, br = 0;
       bancos.forEach(function (b) { out.bank[b.id].push(s[b.id].saldo); if (b.tipo === 'inversion') br += s[b.id].saldo; else c += s[b.id].saldo; });
       out.cuentas.push(c); out.broker.push(br); out.total.push(c + br);
     });

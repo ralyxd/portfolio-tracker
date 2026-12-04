@@ -93,22 +93,39 @@ tr:hover td{background:rgba(255,255,255,.015)}
 .badge{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.7rem;font-family:var(--mono);font-weight:500;letter-spacing:.04em}
 .badge-buy{background:rgba(96,165,250,.15);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
 .badge-fx{background:rgba(242,193,78,.15);color:#f2c14e;border:1px solid rgba(242,193,78,.3)}
+.badge-split{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.3)}
 .badge-sell{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.25)}
-#timeline-wrap{position:relative}
-#timeline-viewport{position:relative;overflow-x:auto;overflow-y:hidden;padding:2.25rem 0 2rem;cursor:crosshair;scrollbar-width:none}
-#timeline-viewport::-webkit-scrollbar{display:none}
-#timeline-track{position:relative;height:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:5px;min-width:100%}
-#timeline-months{position:absolute;top:-26px;left:0;right:0;height:20px;pointer-events:none}
-.timeline-month-label{position:absolute;top:0;font-size:.82rem;font-weight:700;color:var(--text2);white-space:nowrap;text-transform:capitalize}
-.timeline-dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--surface);transition:transform .1s;cursor:pointer}
-.timeline-dot.active{transform:translate(-50%,-50%) scale(1.7);box-shadow:0 0 0 5px rgba(200,240,96,.2)}
-.timeline-dot.pinned{box-shadow:0 0 0 4px #facc15 !important}
-#timeline-cursor{position:absolute;top:-18px;bottom:-18px;width:2px;background:var(--accent);pointer-events:none;display:none;transform:translateX(-50%)}
-.timeline-fade{position:absolute;top:2.25rem;bottom:2rem;width:38px;pointer-events:none;z-index:2;opacity:0;transition:opacity .15s}
-#timeline-fade-left{left:0;background:linear-gradient(to right, var(--surface) 0%, transparent 100%)}
-#timeline-fade-right{right:0;background:linear-gradient(to left, var(--surface) 0%, transparent 100%)}
-.timeline-fade.visible{opacity:1}
-.timeline-snapshot-row{display:flex;justify-content:space-between;align-items:center;padding:.45rem .7rem;background:var(--surface2);border-radius:8px;border:1px solid var(--border2)}
+.stats-grid#an-summary{grid-template-columns:repeat(4,1fr)}
+.an-bar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.an-two{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.an-two .card{margin:0}
+.an-list{padding:.25rem 1.25rem .75rem}
+.an-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.an-row:last-child{border-bottom:none}
+.an-row .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-row .v{font-family:var(--mono);text-align:right;flex-shrink:0}
+.an-row .v small{display:block;color:var(--text3);font-size:.7rem}
+.an-seg{margin-left:auto;display:flex;gap:2px}
+.an-seg button{background:var(--surface2);border:1px solid var(--border);color:var(--text3);font-family:var(--mono);font-size:.72rem;padding:.2rem .6rem;cursor:pointer}
+.an-seg button:first-child{border-radius:6px 0 0 6px}.an-seg button:last-child{border-radius:0 6px 6px 0}
+.an-seg button.on{background:var(--accent);color:#0e0f11;border-color:var(--accent)}
+.an-bars{display:flex;flex-direction:column;gap:.45rem;margin-bottom:1rem}
+.an-bar-row{display:grid;grid-template-columns:48px 1fr 96px;gap:.6rem;align-items:center;font-size:.78rem;font-family:var(--mono)}
+.an-track{height:10px;background:var(--surface2);border-radius:3px;position:relative;overflow:hidden}
+.an-fill{position:absolute;top:0;bottom:0;border-radius:3px}
+.an-stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--surface2);margin:.35rem 0 .5rem}
+.an-leg{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.75rem;margin-bottom:1rem}
+.an-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:.35rem}
+.an-h{font-size:.7rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.an-alert{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#f59e0b;border-radius:8px;padding:.5rem .75rem;font-size:.8rem;margin-top:.25rem}
+.an-more{margin-bottom:1.5rem}
+.an-more>summary{cursor:pointer;color:var(--text2);font-size:.85rem;font-weight:600;padding:.75rem 0;list-style:none}
+.an-more>summary::before{content:"▸ "}.an-more[open]>summary::before{content:"▾ "}
+.an-more .card{margin-bottom:1.5rem}
+th.an-s{cursor:pointer;user-select:none}
+th.an-s.on::after{content:attr(data-arrow);margin-left:.3rem;color:var(--accent)}
+.an-num td,.an-num th{text-align:right}.an-num td:first-child,.an-num th:first-child{text-align:left}
+@media(max-width:760px){.stats-grid#an-summary{grid-template-columns:repeat(2,1fr)}.an-two{grid-template-columns:1fr}.an-bar-row{grid-template-columns:40px 1fr 80px}}
 .lp-table-wrap{overflow-x:auto}
 .lp-table{width:100%;border-collapse:collapse}
 .lp-table th{text-align:left;font-size:.68rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:.6rem .9rem;border-bottom:1px solid var(--border2);white-space:nowrap}
@@ -283,7 +300,7 @@ body.hidden-mode .money:hover { filter: blur(0); }
   <aside class="sidebar">
     <div class="logo">
       <div class="logo-text">Portfolio</div>
-      <div class="logo-sub">Tracker v1.0</div>
+      <div class="logo-sub">Tracker v<span id="app-ver"></span></div>
     </div>
     <nav class="nav">
       <div class="nav-item active" onclick="showSection('resumen')">
@@ -541,32 +558,55 @@ body.hidden-mode .money:hover { filter: blur(0); }
     <div class="section" id="sec-analisis">
       <div class="page-header">
         <div class="page-title">Análisis</div>
-        <div class="page-sub">Evolución y distribución de tu cartera</div>
+        <div class="page-sub">Estadísticas de tu cartera</div>
       </div>
 
-      <div class="card" style="margin-bottom:1.5rem">
-        <div class="card-header">
-          <span class="card-title">Cronología de la cartera</span>
-          <span class="muted" id="timeline-date-label" style="margin-left:auto;font-size:.78rem"></span>
-        </div>
-        <div style="padding:1.5rem">
-          <div id="timeline-wrap">
-            <div id="timeline-fade-left" class="timeline-fade"></div>
-            <div id="timeline-fade-right" class="timeline-fade"></div>
-            <div id="timeline-viewport" onmousemove="onTimelineHover(event)" onmouseleave="onTimelineLeave()" onscroll="updateTimelineFades()">
-              <div id="timeline-track">
-                <div id="timeline-months"></div>
-                <div id="timeline-cursor"></div>
-              </div>
-            </div>
+      <div class="an-bar">
+        <button class="btn btn-sm" id="an-prices-btn" onclick="anLoadPrices()">↻ Cargar precios en bolsa</button>
+        <span class="muted" id="an-prices-note">Sin precios en bolsa: el beneficio latente no se incluye.</span>
+      </div>
+
+      <div class="stats-grid" id="an-summary"></div>
+
+      <div class="an-two">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Mejores posiciones</span>
+            <div class="an-seg"><button class="on" data-rm="eur" onclick="anSetRank('eur')">€</button><button data-rm="pct" onclick="anSetRank('pct')">%</button></div>
           </div>
-          <div id="timeline-summary" style="font-size:.8rem;color:var(--text2);margin:.25rem 0 .5rem"></div>
-          <div id="timeline-event-info" style="font-size:.82rem;color:var(--text3);margin:0 0 1.1rem;min-height:1.3em"></div>
-          <div id="timeline-snapshot" style="display:flex;flex-direction:column;gap:.4rem"></div>
+          <div id="an-best" class="an-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Peores posiciones</span></div>
+          <div id="an-worst" class="an-list"></div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><span class="card-title">Rentabilidad por año</span></div>
+        <div id="an-years" style="padding:1rem 1.5rem 1.25rem"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header" style="flex-wrap:wrap;gap:.5rem"><span class="card-title">Concentración y riesgo</span>
+          <label class="muted" style="margin-left:auto;display:flex;align-items:center;gap:.4rem">Avisar si una posición supera
+            <input type="number" id="an-conc-th" min="1" max="100" step="1" style="width:56px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.25rem .4rem;font-family:var(--mono)" onchange="anSetConcTh(this.value)"> %</label>
+        </div>
+        <div id="an-conc" style="padding:1rem 1.5rem 1.25rem"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><span class="card-title">Dividendos</span></div>
+        <div id="an-divs" style="padding:1rem 1.5rem 1.25rem"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header"><span class="card-title">Detalle por posición</span></div>
+        <div class="table-wrap" id="an-pos"></div>
+      </div>
+
+      <details class="an-more" id="an-more" ontoggle="if(this.open){renderEvolutionChart();renderSectorEvolutionChart();renderDistribution();}">
+        <summary>Gráficos de evolución y distribución</summary>
+        <div class="card" style="margin-bottom:1.5rem">
         <div class="card-header">
           <span class="card-title">Evolución del beneficio realizado</span>
         </div>
@@ -609,6 +649,7 @@ body.hidden-mode .money:hover { filter: blur(0); }
         </div>
         <div id="distribution-list" style="padding:0 1.5rem 1.5rem"></div>
       </div>
+      </details>
     </div>
 
     <!-- MOVIMIENTOS -->
@@ -633,6 +674,7 @@ body.hidden-mode .money:hover { filter: blur(0); }
                 <option value="compra">Compra</option>
                 <option value="venta">Venta</option>
                 <option value="dividendo">Dividendo</option>
+                <option value="split">Split</option>
               </select>
             </div>
             <div class="field">
@@ -690,6 +732,7 @@ body.hidden-mode .money:hover { filter: blur(0); }
               <option value="compra">Compra</option>
               <option value="venta">Venta</option>
               <option value="dividendo">Dividendo</option>
+              <option value="split">Split</option>
             </select>
           </div>
           <div class="field">
@@ -704,21 +747,32 @@ body.hidden-mode .money:hover { filter: blur(0); }
           </div>
           <div class="field">
             <label>Fecha y hora</label>
-            <input type="datetime-local" id="new-fecha" step="60">
+            <input type="datetime-local" id="new-fecha" step="60" onchange="splitAutofill()">
           </div>
-          <div class="field">
+          <div id="split-fields" style="display:none;grid-column:1/-1">
+            <div class="form-grid">
+              <div class="field"><label>Recibes (acciones nuevas)</label><input type="number" id="sp-new" min="0" step="any" placeholder="10" oninput="syncSplit('ratio')"></div>
+              <div class="field"><label>Por cada (acciones antiguas)</label><input type="number" id="sp-old" min="0" step="any" value="1" oninput="syncSplit('ratio')"></div>
+              <div class="field"><label>Acciones antes del split</label><input type="number" id="sp-qb" min="0" step="any" oninput="this.dataset.manual=1;syncSplit('qb')"></div>
+              <div class="field"><label>Acciones después del split</label><input type="number" id="sp-qa" min="0" step="any" oninput="syncSplit('qa')"></div>
+              <div class="field"><label>Precio por acción antes (€)</label><input type="number" id="sp-pb" min="0" step="any" oninput="syncSplit('pb')"></div>
+              <div class="field"><label>Precio por acción después (€)</label><input type="number" id="sp-pa" min="0" step="any" oninput="syncSplit('pa')"></div>
+            </div>
+            <div class="muted" id="sp-info" style="margin-top:.6rem;line-height:1.5"></div>
+          </div>
+          <div class="field std-f">
             <label id="lbl-new-cantidad">Número de acciones</label>
             <input type="number" id="new-cantidad" placeholder="100" min="0" step="any" oninput="syncForm('cantidad')">
           </div>
-          <div class="field">
+          <div class="field std-f">
             <label id="lbl-new-precio">Precio por acción (€)</label>
             <input type="number" id="new-precio" placeholder="150.00" min="0" step="any" oninput="syncForm('precio')">
           </div>
-          <div class="field">
+          <div class="field std-f">
             <label id="lbl-new-importe">Importe total (€)</label>
             <input type="number" id="new-importe" placeholder="15000.00" min="0" step="any" oninput="syncForm('importe')">
           </div>
-          <div class="field"><label>Comisión (€)</label><input type="number" id="new-comision" value="1" min="0" step="0.01"></div>
+          <div class="field std-f"><label>Comisión (€)</label><input type="number" id="new-comision" value="1" min="0" step="0.01"></div>
           <input type="hidden" id="new-retencion" value="0">
           <input type="hidden" id="new-importe-neto" value="0">
         </div>
@@ -746,10 +800,11 @@ body.hidden-mode .money:hover { filter: blur(0); }
     <div class="form-grid">
       <div class="field">
         <label>Tipo de operacion</label>
-        <select id="edit-tipo">
+        <select id="edit-tipo" onchange="onEditTipoChange()">
           <option value="compra">Compra</option>
           <option value="venta">Venta</option>
           <option value="dividendo">Dividendo</option>
+          <option value="split">Split</option>
         </select>
       </div>
       <div class="field">
@@ -761,18 +816,18 @@ body.hidden-mode .money:hover { filter: blur(0); }
         <input type="datetime-local" id="edit-fecha" step="60">
       </div>
       <div class="field">
-        <label>Numero de acciones</label>
+        <label id="edit-lbl-cant">Numero de acciones</label>
         <input type="number" id="edit-cantidad" min="0" step="any" oninput="syncEditForm('cantidad')">
       </div>
       <div class="field">
-        <label>Precio por accion (EUR)</label>
+        <label id="edit-lbl-precio">Precio por accion (EUR)</label>
         <input type="number" id="edit-precio" min="0" step="any" oninput="syncEditForm('precio')">
       </div>
-      <div class="field">
+      <div class="field edit-std">
         <label>Importe total (EUR)</label>
         <input type="number" id="edit-importe" min="0" step="any" oninput="syncEditForm('importe')">
       </div>
-      <div class="field"><label>Comisión (€)</label><input type="number" id="edit-comision" min="0" step="0.01"></div>
+      <div class="field edit-std"><label>Comisión (€)</label><input type="number" id="edit-comision" min="0" step="0.01"></div>
       <input type="hidden" id="edit-retencion" value="0">
       <input type="hidden" id="edit-importe-neto" value="0">
     </div>
@@ -844,8 +899,8 @@ body.hidden-mode .money:hover { filter: blur(0); }
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<script src="nav.js"></script>
-<script src="datos.js"></script>
+<script src="nav.js?v=1.2.0"></script>
+<script src="datos.js?v=1.2.0"></script>
 <script>
 // ── Supabase config ───────────────────────────────────────────────────────────
 const SB_URL = 'https://lrbpkggwtdddfcoinhfh.supabase.co';
@@ -1018,19 +1073,21 @@ let moves = JSON.parse(localStorage.getItem('pf_moves') || '[]');
 // Compras y ventas reales. Los dividendos solo se registran: no entran en FIFO, posiciones, estadísticas de operaciones ni cronología.
 function divNet(m) { return (m.importe || 0) - (m.commission || 0); }
 function tradeMoves() { return moves.filter(m => m.tipo === 'compra' || m.tipo === 'venta'); }
+// Splits: cantidad = acciones nuevas, precio = acciones antiguas ("N nuevas por cada M antiguas"). Ratio = N/M.
+function splitRatio(m) { const n = Number(m.cantidad) || 0, o = Number(m.precio) || 0; return (n > 0 && o > 0) ? n / o : 1; }
+function fmtSplit(m) { return `${fmtNum(m.cantidad)} : ${fmtNum(m.precio)}`; }
+// Operaciones que afectan a las posiciones (compras, ventas y splits), con el split primero si coinciden en fecha
+function fifoMoves() {
+  return moves.filter(m => m.tipo === 'compra' || m.tipo === 'venta' || m.tipo === 'split')
+    .sort((a, b) => (new Date(a.fecha) - new Date(b.fecha)) || ((b.tipo === 'split') - (a.tipo === 'split')));
+}
+function fifoSortFn(a, b) { return (new Date(a.fecha) - new Date(b.fecha)) || ((b.tipo === 'split') - (a.tipo === 'split')); }
 let empresas = JSON.parse(localStorage.getItem('pf_empresas') || '[]');
 let usdEurRate = parseFloat(localStorage.getItem('pf_usd_eur_rate')) || 0.92;
 let nivelesCurrency = localStorage.getItem('pf_niveles_currency') || 'EUR'; // 'EUR' | 'USD'
 
 let editingEmpresaId = null;
 let activeFilter = 'todos';
-let timelineEvents = null;
-let timelineLastShownIdx = -1;
-let timelineLastClientX = null;
-let timelineEdgeDir = 0;
-let timelineEdgeSpeed = 0;
-let timelineRAF = null;
-let timelinePinnedIdx = null;
 let sortCol = 'fecha';
 let sortDir = 'desc';
 let closedSortCol='ticker', closedSortDir='asc';
@@ -1080,17 +1137,23 @@ function formatDuration(days) {
 // ── FIFO Calculation ──────────────────────────────────────────────────────────
 function calcFIFO() {
   const byTicker = {};
-  tradeMoves().forEach(m => {
+  fifoMoves().forEach(m => {
     if (!byTicker[m.ticker]) byTicker[m.ticker] = [];
     byTicker[m.ticker].push({ ...m });
   });
   const closed = [], open = [];
   Object.keys(byTicker).forEach(t => {
-    const ops = byTicker[t].slice().sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+    const ops = byTicker[t].slice().sort(fifoSortFn);
     // Total real de comisiones = suma de todos los movimientos del ticker (referencia para posiciones abiertas)
     const tickerTotalCommission = ops.reduce((s, op) => s + (op.commission ?? 0), 0);
     const queue = [];
     ops.forEach(op => {
+      if (op.tipo === 'split') {
+        // Split: más (o menos) acciones al precio proporcionalmente menor (o mayor); el coste total no cambia
+        const ratio = splitRatio(op);
+        queue.forEach(l => { l.qty *= ratio; l.price /= ratio; l.commissionPerUnit /= ratio; });
+        return;
+      }
       if (op.tipo === 'compra') {
         const commission = op.commission ?? 0;
         queue.push({
@@ -1593,6 +1656,12 @@ async function fetchAllOpenPrices() {
   }));
 
   results.forEach(r => { openLivePrices[r.ticker] = r; });
+  // Comparte los precios con Inicio (beneficio latente en el patrimonio)
+  try {
+    const byTicker = {};
+    Object.keys(openLivePrices).forEach(k => { const v = openLivePrices[k]; if (v && v.ok) byTicker[k] = { priceUsd: v.priceUsd, priceEur: v.priceEur }; });
+    localStorage.setItem('pf_latent', JSON.stringify({ ts: Date.now(), byTicker }));
+  } catch (e) {}
 
   if (btn) { btn.disabled = false; btn.textContent = '↻ Ver precios en bolsa'; }
 
@@ -2180,12 +2249,14 @@ function renderMoves() {
   tb.innerHTML = filtered.map(m => `<tr class="${selectedIdxs.has(m._i) ? 'selected' : ''}">
     <td style="width:36px"><input type="checkbox" ${selectedIdxs.has(m._i) ? 'checked' : ''} onchange="toggleRow(this, ${m._i})"></td>
     <td class="muted">${fmtDate(m.fecha)}</td>
-    <td><span class="badge badge-${m.tipo === 'compra' ? 'buy' : m.tipo === 'venta' ? 'sell' : 'fx'}">${m.tipo}</span></td>
+    <td><span class="badge badge-${m.tipo === 'compra' ? 'buy' : m.tipo === 'venta' ? 'sell' : m.tipo === 'split' ? 'split' : 'fx'}">${m.tipo}</span></td>
     <td class="ticker-cell">${m.ticker}</td>
-    <td class="mono">${fmtNum(m.cantidad)}</td>
+    ${m.tipo === 'split'
+      ? `<td class="mono" colspan="4" style="color:#a78bfa">${fmtSplit(m)} <span class="muted">(${splitRatio(m) >= 1 ? '×' + fmtNum(+splitRatio(m).toFixed(4)) : 'inverso ÷' + fmtNum(+(1 / splitRatio(m)).toFixed(4))})</span></td>`
+      : `<td class="mono">${fmtNum(m.cantidad)}</td>
     <td class="mono">${fmtEur(m.precio)}</td>
     <td class="mono">${fmtEur(m.importe)}</td>
-    <td class="mono">${m.commission > 0 ? fmtEur(m.commission) : '—'}</td>
+    <td class="mono">${m.commission > 0 ? fmtEur(m.commission) : '—'}</td>`}
     <td style="display:flex;gap:2px;align-items:center">
       <button class="btn-edit" onclick="openEdit(${m._i})" title="Editar">✎</button>
       <button class="btn-ghost" onclick="deleteMov(${m._i})" title="Eliminar">✕</button>
@@ -2265,6 +2336,7 @@ function openEdit(idx) {
   const bruto = m.retencion ? parseFloat((m.importe + m.retencion).toFixed(2)) : m.importe;
   document.getElementById('edit-importe').value = bruto;
   document.getElementById('edit-importe-neto').value = m.importe;
+  onEditTipoChange();
   document.getElementById('edit-modal').classList.add('show');
 }
 
@@ -2297,14 +2369,16 @@ function saveEdit() {
   const importeRaw = parseFloat(document.getElementById('edit-importe').value);
   const retencion = parseFloat(document.getElementById('edit-retencion').value) || 0;
   const bruto = isNaN(importeRaw) ? precio * cantidad : importeRaw;
-  const importe = parseFloat(Math.max(0, bruto - retencion).toFixed(2));
+  let importe = parseFloat(Math.max(0, bruto - retencion).toFixed(2));
   if (!ticker || !fecha || isNaN(cantidad) || isNaN(precio)) { showToast('Rellena todos los campos', 'error'); return; }
-  const commission=parseFloat(document.getElementById('edit-comision').value) || 0;
+  if (tipo === 'split' && !(cantidad > 0 && precio > 0)) { showToast('La proporción del split debe ser mayor que 0', 'error'); return; }
+  let commission=parseFloat(document.getElementById('edit-comision').value) || 0;
+  if (tipo === 'split') { importe = 0; commission = 0; }
 
   const oldTicker = moves[editingIdx].ticker;
   const nameChanged = oldTicker !== ticker;
 
-  moves[editingIdx] = { tipo, ticker, fecha, cantidad, precio, importe, retencion, commission };
+  moves[editingIdx] = { tipo, ticker, fecha, cantidad, precio, importe, retencion: tipo === 'split' ? 0 : retencion, commission };
 
   if (nameChanged) {
     const otherCount = moves.filter((m, i) => i !== editingIdx && m.ticker === oldTicker).length;
@@ -2346,6 +2420,10 @@ function syncForm(changed) {
 }
 
 function onTipoChange() {
+  const isSplit = document.getElementById('new-tipo').value === 'split';
+  document.getElementById('split-fields').style.display = isSplit ? '' : 'none';
+  document.querySelectorAll('#nuevo-modal-overlay .std-f').forEach(el => el.style.display = isSplit ? 'none' : '');
+  if (isSplit) { splitAutofill(); syncSplit('ratio'); }
   const fx = document.getElementById('new-tipo').value === 'dividendo';
   document.getElementById('lbl-new-ticker').textContent = 'Empresa';
   document.getElementById('lbl-new-cantidad').textContent = 'Número de acciones';
@@ -2358,6 +2436,69 @@ function onTipoChange() {
 
 function onTickerInput(val) {
   updateSellAllButton();
+  if (document.getElementById('new-tipo').value === 'split') splitAutofill();
+}
+
+// ── Splits ────────────────────────────────────────────────────────────────────
+// Posición (acciones y coste medio) de una empresa justo antes de una fecha, aplicando compras, ventas y splits previos
+function positionAt(ticker, fechaStr) {
+  const lim = fechaStr ? new Date(fechaStr) : null;
+  const lots = [];
+  fifoMoves().filter(m => m.ticker === ticker && (!lim || new Date(m.fecha) < lim)).forEach(m => {
+    if (m.tipo === 'split') { const k = splitRatio(m); lots.forEach(l => { l.qty *= k; l.price /= k; }); }
+    else if (m.tipo === 'compra') lots.push({ qty: m.cantidad, price: m.precio + (m.cantidad > 0 ? (m.commission || 0) / m.cantidad : 0) });
+    else { let rem = m.cantidad; while (rem > 0 && lots.length) { const x = Math.min(lots[0].qty, rem); lots[0].qty -= x; rem -= x; if (lots[0].qty <= 1e-9) lots.shift(); } }
+  });
+  const qty = lots.reduce((s, l) => s + l.qty, 0);
+  const cost = lots.reduce((s, l) => s + l.qty * l.price, 0);
+  return { qty, avg: qty > 0 ? cost / qty : 0 };
+}
+function splitFraction(x) { // 2.5 -> [5, 2]
+  for (let d = 1; d <= 100; d++) { const n = x * d; if (Math.round(n) > 0 && Math.abs(n - Math.round(n)) < 1e-6 * Math.max(1, n)) return [Math.round(n), d]; }
+  return [+x.toFixed(6), 1];
+}
+function splitAutofill() {
+  const qb = document.getElementById('sp-qb');
+  if (qb.dataset.manual === '1') { updateSplitInfo(); return; }
+  const ticker = document.getElementById('new-ticker').value.trim();
+  const pos = ticker ? positionAt(ticker, document.getElementById('new-fecha').value) : { qty: 0 };
+  qb.value = pos.qty > 0 ? +pos.qty.toFixed(6) : '';
+  syncSplit('qb');
+}
+function syncSplit(ch) {
+  const el = id => document.getElementById(id), g = id => parseFloat(el(id).value) || 0;
+  const setN = (id, v, dec) => { el(id).value = v > 0 ? +v.toFixed(dec) : ''; };
+  const setRatio = x => { const [n, m] = splitFraction(x); el('sp-new').value = n; el('sp-old').value = m; };
+  let N = g('sp-new'), M = g('sp-old'), qb = g('sp-qb'), qa = g('sp-qa'), pb = g('sp-pb'), pa = g('sp-pa');
+  let r = N > 0 && M > 0 ? N / M : 0;
+  // Lo que se pueda deducir de los valores puestos
+  if (ch === 'qa') { if (qb > 0 && qa > 0) { r = qa / qb; setRatio(r); } else if (r > 0 && qa > 0) { qb = qa / r; setN('sp-qb', qb, 6); } }
+  else if (ch === 'pa') { if (pb > 0 && pa > 0) { r = pb / pa; setRatio(r); } else if (r > 0 && pa > 0) { pb = pa * r; setN('sp-pb', pb, 4); } }
+  else if (ch === 'qb' && r <= 0 && qb > 0 && qa > 0) { r = qa / qb; setRatio(r); }
+  else if (ch === 'pb' && r <= 0 && pb > 0 && pa > 0) { r = pb / pa; setRatio(r); }
+  r = g('sp-new') > 0 && g('sp-old') > 0 ? g('sp-new') / g('sp-old') : 0;
+  qb = g('sp-qb'); pb = g('sp-pb');
+  if (r > 0) {
+    if (qb > 0 && ch !== 'qa') setN('sp-qa', qb * r, 6);
+    if (pb > 0 && ch !== 'pa') setN('sp-pa', pb / r, 4);
+  }
+  updateSplitInfo();
+}
+function updateSplitInfo() {
+  const N = parseFloat(document.getElementById('sp-new').value) || 0, M = parseFloat(document.getElementById('sp-old').value) || 0;
+  const info = document.getElementById('sp-info'); if (!info) return;
+  if (!(N > 0 && M > 0)) { info.textContent = 'Indica cuántas acciones nuevas recibes por cada acción antigua; el resto de campos se calcula solo.'; return; }
+  const r = N / M, ticker = document.getElementById('new-ticker').value.trim();
+  let s = `Split ${fmtNum(N)} : ${fmtNum(M)} (${r >= 1 ? 'por cada acción tendrás ' + fmtNum(+r.toFixed(4)) : 'split inverso: ' + fmtNum(+(1 / r).toFixed(4)) + ' acciones se juntan en 1'}).`;
+  const pos = ticker ? positionAt(ticker, document.getElementById('new-fecha').value) : null;
+  if (pos && pos.qty > 0) s += `<br>Tu posición en ${ticker}: ${fmtNum(+pos.qty.toFixed(4))} → ${fmtNum(+(pos.qty * r).toFixed(4))} acciones · coste medio ${fmtEurRaw(pos.avg)} → ${fmtEurRaw(pos.avg / r)}. El coste total no cambia.`;
+  info.innerHTML = s;
+}
+function onEditTipoChange() {
+  const sp = document.getElementById('edit-tipo').value === 'split';
+  document.getElementById('edit-lbl-cant').textContent = sp ? 'Acciones nuevas (recibes)' : 'Numero de acciones';
+  document.getElementById('edit-lbl-precio').textContent = sp ? 'Por cada (acciones antiguas)' : 'Precio por accion (EUR)';
+  document.querySelectorAll('#edit-modal .edit-std').forEach(el => el.style.display = sp ? 'none' : '');
 }
 
 function updateSellAllButton() {
@@ -2393,12 +2534,24 @@ function clearForm() {
   document.getElementById('new-fecha').value = now.toISOString().substring(0,16);
   document.getElementById('new-retencion').value = '0';
   document.getElementById('new-comision').value='1';
+  ['sp-new', 'sp-qb', 'sp-qa', 'sp-pb', 'sp-pa'].forEach(id => { const e = document.getElementById(id); e.value = ''; delete e.dataset.manual; });
+  document.getElementById('sp-old').value = '1';
+  updateSplitInfo();
 }
 
 function addMovimiento() {
   const tipo = document.getElementById('new-tipo').value;
   const ticker = document.getElementById('new-ticker').value.trim();
   const fecha = document.getElementById('new-fecha').value;
+  if (tipo === 'split') {
+    const nuevas = parseFloat(document.getElementById('sp-new').value), antiguas = parseFloat(document.getElementById('sp-old').value);
+    if (!ticker || !fecha || !(nuevas > 0) || !(antiguas > 0)) { showToast('Indica la empresa, la fecha y la proporción del split', 'error'); return; }
+    if (nuevas === antiguas) { showToast('Un split 1:1 no cambia nada', 'error'); return; }
+    moves.push({ tipo: 'split', ticker, fecha, cantidad: nuevas, precio: antiguas, importe: 0, retencion: 0, commission: 0 });
+    save(); renderAll(); clearForm(); closeNuevoModal();
+    showToast(`Split ${fmtNum(nuevas)}:${fmtNum(antiguas)} de ${ticker} añadido`, 'success');
+    return;
+  }
   const cantidad = parseFloat(document.getElementById('new-cantidad').value);
   const precio = parseFloat(document.getElementById('new-precio').value);
   const importeRaw = parseFloat(document.getElementById('new-importe').value);
@@ -3039,7 +3192,7 @@ function toggleSectorEvoLine(sector) {
 
 // Reconstruye, movimiento a movimiento, el capital invertido a coste por sector/subsector en cada fecha
 function buildSectorSeries() {
-  const sorted = tradeMoves().sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  const sorted = fifoMoves();
   const queues = {}; // ticker -> [{qty, price}]
   const sectorTotals = {}; // sector/subsector -> capital invertido actual a coste
 
@@ -3058,6 +3211,11 @@ function buildSectorSeries() {
     const sector = sectorOf(m.ticker);
     if (!sectorTotals[sector]) sectorTotals[sector] = 0;
 
+    if (m.tipo === 'split') {
+      const ratio = splitRatio(m);
+      q.forEach(l => { l.qty *= ratio; l.price /= ratio; });
+      return; // el capital invertido a coste no cambia
+    }
     if (m.tipo === 'compra') {
       q.push({ qty: m.cantidad, price: m.precio });
       sectorTotals[sector] += m.cantidad * m.precio;
@@ -3211,7 +3369,7 @@ function renderEvolutionChart() {
   }
 
   // Reconstruye el beneficio realizado acumulado mediante FIFO
-  const sorted = tradeMoves().sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  const sorted = fifoMoves();
   const queues = {};
   let realizedCum = 0;
   const points = [];
@@ -3219,6 +3377,11 @@ function renderEvolutionChart() {
   sorted.forEach(m => {
     if (!queues[m.ticker]) queues[m.ticker] = [];
     const q = queues[m.ticker];
+    if (m.tipo === 'split') {
+      const ratio = splitRatio(m);
+      q.forEach(l => { l.qty *= ratio; l.price /= ratio; });
+      return;
+    }
     if (m.tipo === 'compra') {
       q.push({ qty: m.cantidad, price: m.precio });
     } else {
@@ -3315,391 +3478,184 @@ function fmtCompactEur(v) {
   return Math.round(v) + '€';
 }
 
+// ── ANÁLISIS: estadísticas de la cartera ─────────────────────────────────────
+let anRankMode = 'eur';
+let anPosSort = { k: 'pct', d: -1 };
+let anConcTh = parseFloat(localStorage.getItem('pf_conc_th')) || 25;
+const anEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const anYear = f => String(f || '').slice(0, 4);
+
+function anCompute() {
+  const { closed, open } = calcFIFO();
+  const trades = tradeMoves();
+  const divs = moves.filter(m => m.tipo === 'dividendo');
+  const per = {}; // por ticker
+  const get = k => per[k] || (per[k] = { ticker: k, bought: 0, realized: 0, divs: 0, nDivs: 0, lastDiv: '', latent: null });
+  trades.forEach(m => { if (m.tipo === 'compra') get(m.ticker).bought += (m.precio || 0) * (m.cantidad || 0) + (m.commission || 0); });
+  closed.forEach(c => { get(c.ticker).realized += c.profit; });
+  divs.forEach(m => { const o = get(m.ticker); o.divs += divNet(m); o.nDivs++; if (String(m.fecha) > o.lastDiv) o.lastDiv = String(m.fecha); });
+  let latent = 0, nLive = 0;
+  open.forEach(o => { const lp = openLivePrices[o.ticker]; if (lp && lp.ok) { get(o.ticker).latent = lp.benefLatente; latent += lp.benefLatente; nLive++; } });
+  Object.values(per).forEach(o => { o.result = o.realized + o.divs + (o.latent || 0); o.pct = o.bought > 0 ? o.result / o.bought * 100 : 0; });
+  const totalBought = Object.values(per).reduce((s, o) => s + o.bought, 0);
+  const realized = closed.reduce((s, c) => s + c.profit, 0);
+  const dividends = divs.reduce((s, m) => s + divNet(m), 0);
+  const commissions = moves.reduce((s, m) => s + (m.commission || 0), 0);
+  // Tasa de acierto por venta (se agrupan los lotes de una misma venta)
+  const sales = {};
+  closed.forEach(c => { const k = c.ticker + '|' + c.sellDate; sales[k] = (sales[k] || 0) + c.profit; });
+  const saleVals = Object.values(sales);
+  const wins = saleVals.filter(v => v > 0).length;
+  const cap = closed.reduce((s, c) => s + c.buyPrice * c.qty, 0);
+  const avgDays = cap > 0 ? closed.reduce((s, c) => s + c.days * c.buyPrice * c.qty, 0) / cap : null;
+  return { closed, open, trades, divs, per, latent, nLive, totalBought, realized, dividends, commissions,
+    nBuys: trades.filter(m => m.tipo === 'compra').length, nSells: trades.filter(m => m.tipo === 'venta').length,
+    winRate: saleVals.length ? wins / saleVals.length * 100 : null, nSales: saleVals.length, avgDays };
+}
+
+function anStat(label, valHtml, cls, sub) {
+  return `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value ${cls || 'neutral'}" style="font-size:1.25rem">${valHtml}</div>${sub ? `<div class="muted" style="margin-top:.3rem">${sub}</div>` : ''}</div>`;
+}
+const anCls = n => n > 0.005 ? 'pos' : n < -0.005 ? 'neg' : 'neutral';
+
+function anRenderSummary(S) {
+  const el = document.getElementById('an-summary');
+  if (!S.trades.length && !S.divs.length) { el.innerHTML = '<div class="stat-card" style="grid-column:1/-1"><div class="empty"><div class="empty-icon">○</div>Sin movimientos todavía</div></div>'; return; }
+  const total = S.realized + S.dividends + S.latent;
+  const pct = S.totalBought > 0 ? total / S.totalBought * 100 : 0;
+  const hasLive = S.nLive > 0;
+  el.innerHTML = [
+    anStat('Rentabilidad total', fmtEur(total), anCls(total), `${fmtPct(pct)} s/ invertido${hasLive ? '' : ' (sin latente)'}`),
+    anStat('Beneficio realizado', fmtEur(S.realized), anCls(S.realized), `${S.nSells} ${S.nSells === 1 ? 'venta' : 'ventas'}`),
+    anStat('Beneficio latente', hasLive ? fmtEur(S.latent) : '—', hasLive ? anCls(S.latent) : 'neutral', hasLive ? `${S.nLive} de ${S.open.length} posiciones` : 'Carga los precios'),
+    anStat('Dividendos cobrados', fmtEur(S.dividends), 'neutral', `${S.divs.length} ${S.divs.length === 1 ? 'cobro' : 'cobros'}`),
+    anStat('Comisiones pagadas', fmtEur(S.commissions), 'neutral', `${S.commissions > 0 && S.totalBought > 0 ? (S.commissions / S.totalBought * 100).toFixed(2) + '% del invertido' : ''}`),
+    anStat('Operaciones', `${S.trades.length}`, 'neutral', `${S.nBuys} compras · ${S.nSells} ventas`),
+    anStat('Tasa de acierto', S.winRate == null ? '—' : S.winRate.toFixed(0) + '%', S.winRate == null ? 'neutral' : (S.winRate >= 50 ? 'pos' : 'neg'), S.nSales ? `${S.nSales} ventas cerradas` : 'Sin ventas'),
+    anStat('Tenencia media', S.avgDays == null ? '—' : formatDuration(Math.round(S.avgDays)), 'neutral', 'en posiciones cerradas')
+  ].join('');
+}
+
+function anSetRank(m) {
+  anRankMode = m;
+  document.querySelectorAll('.an-seg button').forEach(b => b.classList.toggle('on', b.dataset.rm === m));
+  anRenderRank(anCompute());
+}
+function anRenderRank(S) {
+  const key = anRankMode === 'pct' ? 'pct' : 'result';
+  const arr = Object.values(S.per).filter(o => o.bought > 0 || o.divs);
+  const sorted = arr.slice().sort((a, b) => b[key] - a[key]);
+  const best = sorted.slice(0, Math.min(5, Math.ceil(sorted.length / 2)));
+  const worst = sorted.slice(best.length).slice(-5).reverse();
+  const row = o => `<div class="an-row"><span class="nm">${anEsc(o.ticker)}</span><span class="v ${anCls(o.result)}">${anRankMode === 'pct' ? fmtPct(o.pct) : fmtEur(o.result)}<small>${anRankMode === 'pct' ? fmtEur(o.result) : fmtPct(o.pct)}</small></span></div>`;
+  const empty = '<div class="muted" style="padding:1rem 0">Sin datos</div>';
+  document.getElementById('an-best').innerHTML = best.length ? best.map(row).join('') : empty;
+  document.getElementById('an-worst').innerHTML = worst.length ? worst.map(row).join('') : empty;
+}
+
+function anBarsHtml(items, fmt) { // items: [{label,val}]
+  const max = Math.max(...items.map(i => Math.abs(i.val)), 1e-9);
+  return '<div class="an-bars">' + items.map(i => `<div class="an-bar-row"><span>${anEsc(i.label)}</span><div class="an-track"><div class="an-fill" style="left:0;width:${Math.abs(i.val) / max * 100}%;background:${i.val >= 0 ? 'var(--green)' : 'var(--red)'}"></div></div><span class="${anCls(i.val)}" style="text-align:right">${fmt(i.val)}</span></div>`).join('') + '</div>';
+}
+
+function anRenderYears(S) {
+  const el = document.getElementById('an-years');
+  const Y = {};
+  const gy = y => Y[y] || (Y[y] = { y, buy: 0, sell: 0, div: 0, com: 0, real: 0 });
+  moves.forEach(m => {
+    const y = anYear(m.fecha); if (!y) return; const o = gy(y);
+    o.com += m.commission || 0;
+    if (m.tipo === 'compra') o.buy += (m.precio || 0) * (m.cantidad || 0);
+    else if (m.tipo === 'venta') o.sell += (m.precio || 0) * (m.cantidad || 0);
+    else if (m.tipo === 'dividendo') o.div += divNet(m);
+  });
+  S.closed.forEach(c => { gy(anYear(c.sellDate)).real += c.profit; });
+  const rows = Object.values(Y).sort((a, b) => b.y.localeCompare(a.y));
+  if (!rows.length) { el.innerHTML = '<div class="muted">Sin datos</div>'; return; }
+  rows.forEach(r => r.total = r.real + r.div);
+  const chronological = rows.slice().reverse();
+  el.innerHTML = anBarsHtml(chronological.map(r => ({ label: r.y, val: r.total })), v => fmtEur(v)) +
+    `<div class="table-wrap"><table class="an-num"><thead><tr><th>Año</th><th>Compras</th><th>Ventas</th><th>Dividendos</th><th>Comisiones</th><th>Realizado</th><th>Total</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.y}</td><td class="mono">${fmtEur(r.buy)}</td><td class="mono">${fmtEur(r.sell)}</td><td class="mono">${fmtEur(r.div)}</td><td class="mono">${fmtEur(r.com)}</td><td class="mono ${anCls(r.real)}">${fmtEur(r.real)}</td><td class="mono ${anCls(r.total)}"><b>${fmtEur(r.total)}</b></td></tr>`).join('') +
+    `</tbody></table></div><div class="muted" style="margin-top:.5rem">Realizado = beneficio de las ventas de ese año (FIFO, ya con comisiones). Total = realizado + dividendos.</div>`;
+}
+
+function anSetConcTh(v) { const n = parseFloat(v); if (n > 0 && n <= 100) { anConcTh = n; localStorage.setItem('pf_conc_th', n); } anRenderConc(anCompute()); }
+function anStackHtml(groups, total) {
+  const pal = SECTOR_PALETTE;
+  const rows = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+  return `<div class="an-stack">${rows.map(([k, v], i) => `<div title="${anEsc(k)} ${(v / total * 100).toFixed(1)}%" style="width:${v / total * 100}%;background:${pal[i % pal.length]}"></div>`).join('')}</div>
+    <div class="an-leg">${rows.map(([k, v], i) => `<span><i style="background:${pal[i % pal.length]}"></i>${anEsc(k)} <span class="mono" style="color:var(--text3)">${(v / total * 100).toFixed(1)}%</span></span>`).join('')}</div>`;
+}
+function anRenderConc(S) {
+  const el = document.getElementById('an-conc');
+  document.getElementById('an-conc-th').value = anConcTh;
+  const open = S.open;
+  if (!open.length) { el.innerHTML = '<div class="muted">Sin posiciones abiertas</div>'; return; }
+  const total = open.reduce((s, o) => s + o.total, 0);
+  const sorted = open.slice().sort((a, b) => b.total - a.total);
+  const top5 = sorted.slice(0, 5).reduce((s, o) => s + o.total, 0) / total * 100;
+  const sec = {}, cur = {};
+  open.forEach(o => {
+    const e = empresas.find(x => x.nombre === o.ticker);
+    const s = e?.sector || 'Sin sector', c = e?.divisa || 'USD';
+    sec[s] = (sec[s] || 0) + o.total; cur[c] = (cur[c] || 0) + o.total;
+  });
+  const over = sorted.filter(o => o.total / total * 100 > anConcTh);
+  el.innerHTML = `<div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1rem"><div><div class="an-h">Top 5 posiciones</div><div class="mono" style="font-size:1.2rem;font-weight:700">${top5.toFixed(1)}%</div></div><div><div class="an-h">Posiciones abiertas</div><div class="mono" style="font-size:1.2rem;font-weight:700">${open.length}</div></div><div><div class="an-h">Mayor posición</div><div class="mono" style="font-size:1.2rem;font-weight:700">${anEsc(sorted[0].ticker)} ${(sorted[0].total / total * 100).toFixed(1)}%</div></div></div>
+    <div class="an-h">Por sector</div>${anStackHtml(sec, total)}
+    <div class="an-h">Por divisa</div>${anStackHtml(cur, total)}
+    <div class="an-h">Mayores posiciones (por coste)</div>
+    <div class="an-list" style="padding:.25rem 0 0">${sorted.slice(0, 5).map(o => { const w = o.total / total * 100; return `<div class="an-row"><span class="nm">${anEsc(o.ticker)}</span><span class="v">${w.toFixed(1)}%<small>${fmtEur(o.total)}</small></span></div>`; }).join('')}</div>
+    ${over.length ? `<div class="an-alert">⚠ Por encima del ${anConcTh}%: ${over.map(o => `${anEsc(o.ticker)} (${(o.total / total * 100).toFixed(1)}%)`).join(', ')}</div>` : ''}`;
+}
+
+function anRenderDivs(S) {
+  const el = document.getElementById('an-divs');
+  if (!S.divs.length) { el.innerHTML = '<div class="muted">Aún no has registrado dividendos.</div>'; return; }
+  const Y = {}; S.divs.forEach(m => { const y = anYear(m.fecha); Y[y] = (Y[y] || 0) + divNet(m); });
+  const years = Object.keys(Y).sort().map(y => ({ label: y, val: Y[y] }));
+  const tick = Object.values(S.per).filter(o => o.divs).sort((a, b) => b.divs - a.divs);
+  el.innerHTML = anBarsHtml(years, v => fmtEur(v)) +
+    `<div class="table-wrap"><table class="an-num"><thead><tr><th>Ticker</th><th>Total</th><th>Cobros</th><th>Último</th><th>Rend. s/ coste</th></tr></thead><tbody>` +
+    tick.map(o => `<tr><td>${anEsc(o.ticker)}</td><td class="mono">${fmtEur(o.divs)}</td><td class="mono">${o.nDivs}</td><td class="mono">${anEsc(fmtDate(o.lastDiv))}</td><td class="mono">${o.bought > 0 ? (o.divs / o.bought * 100).toFixed(2) + '%' : '—'}</td></tr>`).join('') +
+    `</tbody></table></div><div class="muted" style="margin-top:.5rem">Importes netos de retención y comisión. Rendimiento = dividendos cobrados / total comprado del ticker.</div>`;
+}
+
+function anSortPos(k) { anPosSort = { k, d: anPosSort.k === k ? -anPosSort.d : (k === 'ticker' ? 1 : -1) }; anRenderPos(anCompute()); }
+function anRenderPos(S) {
+  const el = document.getElementById('an-pos');
+  if (!S.open.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">○</div>Sin posiciones abiertas</div>'; return; }
+  const total = S.open.reduce((s, o) => s + o.total, 0);
+  const now = new Date();
+  const rows = S.open.map(o => {
+    const lp = openLivePrices[o.ticker], live = lp && lp.ok;
+    const first = o.lots.reduce((m, l) => (!m || new Date(l.date) < new Date(m)) ? l.date : m, null);
+    return { ticker: o.ticker, qty: o.qty, avg: o.avgPrice, cost: o.total, value: live ? lp.valorActual : null, w: o.total / total * 100,
+      latent: live ? lp.benefLatente : null, div: (S.per[o.ticker] || {}).divs || 0, days: first ? daysBetween(first, now) : 0,
+      pct: live ? lp.benefLatente / o.total * 100 : null };
+  });
+  const k = anPosSort.k, d = anPosSort.d;
+  rows.sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * d; });
+  const cols = [['ticker', 'Ticker'], ['qty', 'Cant.'], ['avg', 'Coste medio'], ['cost', 'Coste'], ['value', 'Valor'], ['w', '% cartera'], ['latent', 'Latente'], ['pct', 'Lat. %'], ['div', 'Dividendos'], ['days', 'En cartera']];
+  el.innerHTML = `<table class="an-num"><thead><tr>${cols.map(([c, l]) => `<th class="an-s${k === c ? ' on' : ''}" data-arrow="${d > 0 ? '▲' : '▼'}" onclick="anSortPos('${c}')">${l}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td><b>${anEsc(r.ticker)}</b></td><td class="mono">${fmtNum(r.qty)}</td><td class="mono">${fmtEur(r.avg)}</td><td class="mono">${fmtEur(r.cost)}</td><td class="mono">${r.value == null ? '—' : fmtEur(r.value)}</td><td class="mono">${r.w.toFixed(1)}%</td><td class="mono ${r.latent == null ? '' : anCls(r.latent)}">${r.latent == null ? '—' : fmtEur(r.latent)}</td><td class="mono ${r.pct == null ? '' : anCls(r.pct)}">${r.pct == null ? '—' : fmtPct(r.pct)}</td><td class="mono">${r.div ? fmtEur(r.div) : '—'}</td><td class="mono">${formatDuration(r.days)}</td></tr>`).join('') + '</tbody></table>';
+}
+
+async function anLoadPrices() {
+  const btn = document.getElementById('an-prices-btn');
+  btn.disabled = true; btn.textContent = 'Consultando…';
+  try { await fetchAllOpenPrices(); } catch (e) {}
+  btn.disabled = false; btn.textContent = '↻ Cargar precios en bolsa';
+  renderAnalisis();
+}
+
 function renderAnalisis() {
-  renderDistribution();
-  renderEvolutionChart();
-  renderSectorEvolutionChart();
-  renderPortfolioTimeline();
-}
-
-// ── Cronología de la cartera: reconstruye el estado (qty + precio medio) tras cada movimiento ──
-function buildPortfolioTimeline() {
-  const sorted = tradeMoves().sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
-  const state = {}; // ticker -> { qty, avgPrice } — coste medio ponderado, se actualiza en cada compra
-
-  // Agrupa los movimientos por día natural: si un mismo día hay compra y venta, es un único punto
-  const dayGroups = [];
-  let currentDay = null;
-  sorted.forEach(m => {
-    const dayKey = m.fecha.split('T')[0];
-    if (!currentDay || currentDay.dayKey !== dayKey) {
-      currentDay = { dayKey, date: m.fecha, moves: [] };
-      dayGroups.push(currentDay);
-    }
-    currentDay.moves.push(m);
-  });
-
-  const events = dayGroups.map(day => {
-    day.moves.forEach(m => {
-      if (!state[m.ticker]) state[m.ticker] = { qty: 0, avgPrice: 0 };
-      const s = state[m.ticker];
-      if (m.tipo === 'compra') {
-        const newQty = s.qty + m.cantidad;
-        s.avgPrice = newQty > 0 ? (s.avgPrice * s.qty + m.precio * m.cantidad + (m.commission || 0)) / newQty : 0;
-        s.qty = newQty;
-      } else {
-        s.qty = Math.max(0, s.qty - m.cantidad);
-        if (s.qty <= 0.0001) { s.qty = 0; s.avgPrice = 0; }
-      }
-    });
-
-    const snapshot = {};
-    Object.entries(state).forEach(([tk, v]) => {
-      if (v.qty > 0.0001) snapshot[tk] = { qty: v.qty, avgPrice: v.avgPrice };
-    });
-
-    return { date: day.date, moves: day.moves, snapshot };
-  });
-
-  return events;
-}
-
-function renderPortfolioTimeline() {
-  const viewport = document.getElementById('timeline-viewport');
-  const track = document.getElementById('timeline-track');
-  const monthsEl = document.getElementById('timeline-months');
-  if (!track || !viewport) return;
-
-  const events = buildPortfolioTimeline();
-  timelineEvents = events;
-  timelineLastShownIdx = -1;
-  timelinePinnedIdx = null;
-
-  track.querySelectorAll('.timeline-dot').forEach(d => d.remove());
-  if (monthsEl) monthsEl.innerHTML = '';
-
-  if (!events.length) {
-    track.style.width = '100%';
-    document.getElementById('timeline-date-label').textContent = '';
-    document.getElementById('timeline-event-info').textContent = '';
-    document.getElementById('timeline-summary').textContent = '';
-    document.getElementById('timeline-snapshot').innerHTML = '<div class="empty"><div class="empty-icon">○</div>Sin movimientos todavía</div>';
-    updateTimelineFades();
-    return;
-  }
-
-  // La barra se amplía según el número de movimientos, para dar espacio a cada punto
-  // y permitir desplazarse por ella (en vez de apretujarlo todo en el ancho visible)
-  const PX_PER_EVENT = 42;
-  const minWidth = viewport.clientWidth || 600;
-  const trackWidthPx = Math.max(minWidth, events.length * PX_PER_EVENT);
-  track.style.width = trackWidthPx + 'px';
-
-  const t0 = new Date(events[0].date).getTime();
-  const t1 = new Date(events[events.length - 1].date).getTime();
-  const span = Math.max(1, t1 - t0);
-  const cursor = document.getElementById('timeline-cursor');
-
-  events.forEach((e, i) => {
-    const pct = ((new Date(e.date).getTime() - t0) / span) * 100;
-    const hasCompra = e.moves.some(m => m.tipo === 'compra');
-    const hasVenta = e.moves.some(m => m.tipo !== 'compra');
-    const dot = document.createElement('div');
-    dot.className = 'timeline-dot';
-    dot.dataset.idx = i;
-    dot.style.left = pct + '%';
-    dot.style.background = (hasCompra && hasVenta)
-      ? 'linear-gradient(90deg, var(--green) 50%, var(--red) 50%)'
-      : (hasCompra ? 'var(--green)' : 'var(--red)');
-    const tickers = [...new Set(e.moves.map(m => m.ticker))];
-    dot.title = `${e.moves.length > 1 ? e.moves.length + ' movimientos' : (e.moves[0].tipo === 'compra' ? 'Compra' : 'Venta')} (${tickers.join(', ')}) · ${fmtDate(e.date)} · clic para fijar`;
-    dot.onclick = (ev) => { ev.stopPropagation(); toggleTimelinePin(i); };
-    track.insertBefore(dot, cursor);
-  });
-
-  // Etiquetas de mes/año que se desplazan junto con la barra, para ubicarse en el tiempo
-  if (monthsEl) {
-    const monthNames = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-    const d0 = new Date(t0);
-    let cur = new Date(d0.getFullYear(), d0.getMonth(), 1);
-    const endT = t1;
-    let lastLabelPx = -Infinity;
-    const MIN_GAP_PX = 60;
-    while (cur.getTime() <= endT) {
-      const labelT = Math.max(cur.getTime(), t0);
-      const pct = ((labelT - t0) / span) * 100;
-      const px = (pct / 100) * trackWidthPx;
-      if (px - lastLabelPx >= MIN_GAP_PX) {
-        const lbl = document.createElement('div');
-        lbl.className = 'timeline-month-label';
-        lbl.style.left = pct + '%';
-        lbl.textContent = `${monthNames[cur.getMonth()]} ${cur.getFullYear()}`;
-        monthsEl.appendChild(lbl);
-        lastLabelPx = px;
-      }
-      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
-    }
-  }
-
-  showTimelineEvent(events.length - 1); // por defecto, el estado más reciente
-  updateTimelineFades();
-}
-
-// Degradado en los bordes del visor cuando hay más barra desplazable hacia ese lado
-function updateTimelineFades() {
-  const viewport = document.getElementById('timeline-viewport');
-  const fadeLeft = document.getElementById('timeline-fade-left');
-  const fadeRight = document.getElementById('timeline-fade-right');
-  if (!viewport || !fadeLeft || !fadeRight) return;
-  const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-  fadeLeft.classList.toggle('visible', viewport.scrollLeft > 2);
-  fadeRight.classList.toggle('visible', viewport.scrollLeft < maxScroll - 2);
-}
-
-function showTimelineEvent(idx) {
-  const events = timelineEvents;
-  if (!events || !events.length) return;
-  idx = Math.max(0, Math.min(events.length - 1, idx));
-  if (idx === timelineLastShownIdx) return; // nada que cambiar, evita trabajo/animaciones de más
-  timelineLastShownIdx = idx;
-  const e = events[idx];
-
-  const dateLabel = document.getElementById('timeline-date-label');
-  if (dateLabel) dateLabel.textContent = fmtDate(e.date);
-
-  const infoEl = document.getElementById('timeline-event-info');
-  if (infoEl) {
-    infoEl.innerHTML = e.moves.map(m => {
-      const action = m.tipo === 'compra' ? 'Compra' : 'Venta';
-      const color = m.tipo === 'compra' ? 'var(--green)' : 'var(--red)';
-      return `<span style="color:${color};font-weight:600">${action}</span> de <strong>${m.ticker}</strong>: ${fmtNum(m.cantidad)} acciones a ${fmtEurRaw(m.precio)}`;
-    }).join('<br>');
-  }
-
-  const summaryEl = document.getElementById('timeline-summary');
-  if (summaryEl) {
-    const tickers = Object.keys(e.snapshot);
-    const totalInvertido = tickers.reduce((s, tk) => s + (e.snapshot[tk].qty * e.snapshot[tk].avgPrice), 0);
-    summaryEl.innerHTML = `${tickers.length} posición${tickers.length === 1 ? '' : 'es'} abierta${tickers.length === 1 ? '' : 's'} · Invertido: <span class="money">${fmtEurRaw(totalInvertido)}</span>`;
-  }
-
-  updateTimelineSnapshotAnimated(e);
-
-  const track = document.getElementById('timeline-track');
-  if (track) {
-    track.querySelectorAll('.timeline-dot').forEach(d => {
-      const i = Number(d.dataset.idx);
-      d.classList.toggle('active', i === idx);
-      d.classList.toggle('pinned', i === timelinePinnedIdx);
-    });
-    const cursor = document.getElementById('timeline-cursor');
-    const activeDot = track.querySelector(`.timeline-dot[data-idx="${idx}"]`);
-    if (cursor && activeDot) {
-      cursor.style.left = activeDot.style.left;
-      cursor.style.display = '';
-    }
-  }
-}
-
-// Fija/desfija un punto de la línea: al estar fijado, el panel se queda en esa fecha
-// aunque sigas moviendo el ratón o hagas scroll por la barra, hasta que lo vuelvas a pulsar
-function toggleTimelinePin(idx) {
-  if (timelinePinnedIdx === idx) {
-    timelinePinnedIdx = null;
-  } else {
-    timelinePinnedIdx = idx;
-    timelineLastShownIdx = -1; // fuerza refresco aunque ya se estuviera mostrando ese mismo punto
-    showTimelineEvent(idx);
-  }
-  const track = document.getElementById('timeline-track');
-  if (track) track.querySelectorAll('.timeline-dot').forEach(d => d.classList.toggle('pinned', Number(d.dataset.idx) === timelinePinnedIdx));
-}
-
-// Anima el paso de un snapshot a otro: las posiciones nuevas entran, las que desaparecen
-// se desvanecen y colapsan, y las que se mantienen se mueven suavemente a su nuevo sitio (FLIP)
-function updateTimelineSnapshotAnimated(e) {
-  const snapEl = document.getElementById('timeline-snapshot');
-  if (!snapEl) return;
-  const tickers = Object.keys(e.snapshot).sort();
-  const tickerSet = new Set(tickers);
-
-  const emptyMsg = snapEl.querySelector('.timeline-empty-msg');
-  if (!tickers.length) {
-    if (!emptyMsg) {
-      const msg = document.createElement('div');
-      msg.className = 'timeline-empty-msg';
-      msg.style.cssText = 'font-size:.8rem;color:var(--text3)';
-      msg.textContent = 'Sin posiciones abiertas en este momento';
-      snapEl.appendChild(msg);
-    }
-  } else if (emptyMsg) {
-    emptyMsg.remove();
-  }
-
-  // posiciones actuales (antes del cambio), para el cálculo FLIP
-  const existingRows = {};
-  snapEl.querySelectorAll('[data-ticker]').forEach(el => { existingRows[el.dataset.ticker] = el; });
-  const firstRects = {};
-  Object.entries(existingRows).forEach(([tk, el]) => { firstRects[tk] = el.getBoundingClientRect(); });
-
-  // las que ya no están: desvanecer y colapsar, luego quitar
-  Object.entries(existingRows).forEach(([tk, el]) => {
-    if (tickerSet.has(tk)) return;
-    el.style.transition = 'opacity .22s ease, transform .22s ease';
-    el.style.opacity = '0';
-    el.style.transform = 'translateX(-10px)';
-    requestAnimationFrame(() => {
-      el.style.maxHeight = el.offsetHeight + 'px';
-      el.style.overflow = 'hidden';
-      requestAnimationFrame(() => {
-        el.style.transition += ', max-height .22s ease .1s, margin .22s ease .1s, padding .22s ease .1s';
-        el.style.maxHeight = '0px';
-        el.style.marginTop = '0px'; el.style.marginBottom = '0px';
-        el.style.paddingTop = '0px'; el.style.paddingBottom = '0px';
-        el.style.borderWidth = '0px';
-      });
-    });
-    setTimeout(() => el.remove(), 420);
-  });
-
-  // las que se mantienen o son nuevas: crear o actualizar contenido
-  const movedTickers = new Set(e.moves.map(m => m.ticker));
-  tickers.forEach(tk => {
-    const v = e.snapshot[tk];
-    const isCurrent = movedTickers.has(tk);
-    const label = `<span style="font-weight:600;font-size:.82rem">${tk}</span><span style="font-size:.78rem;color:var(--text3)">${fmtNum(v.qty)} acc. · precio medio <span class="mono" style="color:var(--text2)">${fmtEurRaw(v.avgPrice)}</span></span>`;
-    let el = existingRows[tk];
-    if (el) {
-      el.innerHTML = label;
-      el.style.borderColor = isCurrent ? 'var(--accent)' : 'var(--border2)';
-    } else {
-      el = document.createElement('div');
-      el.className = 'timeline-snapshot-row';
-      el.dataset.ticker = tk;
-      el.style.borderColor = isCurrent ? 'var(--accent)' : 'var(--border2)';
-      el.style.opacity = '0';
-      el.style.transform = 'translateX(-10px)';
-      el.innerHTML = label;
-      snapEl.appendChild(el);
-      requestAnimationFrame(() => {
-        el.style.transition = 'opacity .22s ease, transform .22s ease';
-        el.style.opacity = '1';
-        el.style.transform = 'translateX(0)';
-      });
-    }
-  });
-
-  // reordena el DOM para que coincida con el orden alfabético
-  tickers.forEach(tk => {
-    const el = snapEl.querySelector(`[data-ticker="${CSS.escape(tk)}"]`);
-    if (el) snapEl.appendChild(el);
-  });
-  if (!tickers.length && snapEl.querySelector('.timeline-empty-msg')) {
-    snapEl.appendChild(snapEl.querySelector('.timeline-empty-msg'));
-  }
-
-  // FLIP: a las que se han movido de sitio, aplicarles el desplazamiento inverso y animarlas a 0
-  Object.entries(firstRects).forEach(([tk, firstRect]) => {
-    if (!tickerSet.has(tk)) return;
-    const el = snapEl.querySelector(`[data-ticker="${CSS.escape(tk)}"]`);
-    if (!el) return;
-    const lastRect = el.getBoundingClientRect();
-    const dy = firstRect.top - lastRect.top;
-    if (Math.abs(dy) > 1) {
-      el.style.transition = 'none';
-      el.style.transform = `translateY(${dy}px)`;
-      requestAnimationFrame(() => {
-        el.style.transition = 'transform .22s ease';
-        el.style.transform = 'translateY(0)';
-      });
-    }
-  });
-}
-
-function onTimelineHover(evt) {
-  timelineLastClientX = evt.clientX;
-  updateTimelineEdgeScroll(evt.clientX);
-  if (timelinePinnedIdx == null) updateTimelineNearestFromClientX(evt.clientX);
-}
-
-function onTimelineLeave() {
-  timelineEdgeDir = 0;
-  stopTimelineAutoScroll();
-  timelineLastClientX = null;
-  if (timelinePinnedIdx != null) return; // mantiene fijo el punto seleccionado
-  if (timelineEvents && timelineEvents.length) showTimelineEvent(timelineEvents.length - 1);
-}
-
-// Al acercar el ratón a un borde del visor, se desplaza automáticamente hacia ese lado
-// para poder seguir avanzando/retrocediendo más allá de lo visible. Cuanto más cerca del
-// borde, más rápido se desplaza (justo al entrar en la zona, muy despacio)
-function updateTimelineEdgeScroll(clientX) {
-  const viewport = document.getElementById('timeline-viewport');
-  if (!viewport) return;
-  const rect = viewport.getBoundingClientRect();
-  const EDGE = 70;
-  const MIN_SPEED = 1.5;
-  const MAX_SPEED = 26;
-  const x = clientX - rect.left;
-  const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-
-  if (x < EDGE && viewport.scrollLeft > 0) {
-    timelineEdgeDir = -1;
-    const depth = Math.max(0, Math.min(1, (EDGE - x) / EDGE)); // 0 justo al entrar, 1 pegado al borde
-    timelineEdgeSpeed = MIN_SPEED + (MAX_SPEED - MIN_SPEED) * Math.pow(depth, 2);
-  } else if (x > rect.width - EDGE && viewport.scrollLeft < maxScroll) {
-    timelineEdgeDir = 1;
-    const depth = Math.max(0, Math.min(1, (x - (rect.width - EDGE)) / EDGE));
-    timelineEdgeSpeed = MIN_SPEED + (MAX_SPEED - MIN_SPEED) * Math.pow(depth, 2);
-  } else {
-    timelineEdgeDir = 0;
-    timelineEdgeSpeed = 0;
-  }
-
-  if (timelineEdgeDir !== 0) startTimelineAutoScroll();
-  else stopTimelineAutoScroll();
-}
-
-function startTimelineAutoScroll() {
-  if (timelineRAF) return;
-  const step = () => {
-    const viewport = document.getElementById('timeline-viewport');
-    if (!viewport || timelineEdgeDir === 0) { timelineRAF = null; return; }
-    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
-    viewport.scrollLeft = Math.max(0, Math.min(maxScroll, viewport.scrollLeft + timelineEdgeDir * timelineEdgeSpeed));
-    if (timelineLastClientX != null && timelinePinnedIdx == null) updateTimelineNearestFromClientX(timelineLastClientX);
-    timelineRAF = requestAnimationFrame(step);
-  };
-  timelineRAF = requestAnimationFrame(step);
-}
-
-function stopTimelineAutoScroll() {
-  timelineEdgeDir = 0;
-  timelineEdgeSpeed = 0;
-  if (timelineRAF) { cancelAnimationFrame(timelineRAF); timelineRAF = null; }
-}
-
-function updateTimelineNearestFromClientX(clientX) {
-  const events = timelineEvents;
-  if (!events || !events.length) return;
-  const track = document.getElementById('timeline-track');
-  if (!track) return;
-  const rect = track.getBoundingClientRect();
-  if (rect.width <= 0) return;
-  const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-
-  const t0 = new Date(events[0].date).getTime();
-  const t1 = new Date(events[events.length - 1].date).getTime();
-  const span = Math.max(1, t1 - t0);
-  const targetT = t0 + relX * span;
-
-  let bestIdx = 0, bestDist = Infinity;
-  events.forEach((e, i) => {
-    const d = Math.abs(new Date(e.date).getTime() - targetT);
-    if (d < bestDist) { bestDist = d; bestIdx = i; }
-  });
-
-  showTimelineEvent(bestIdx);
+  const S = anCompute();
+  const note = document.getElementById('an-prices-note');
+  if (note) note.textContent = S.nLive ? `Precios cargados para ${S.nLive} de ${S.open.length} posiciones (conversión a € con tu tipo de cambio).` : 'Sin precios en bolsa: el beneficio latente no se incluye.';
+  anRenderSummary(S); anRenderRank(S); anRenderYears(S); anRenderConc(S); anRenderDivs(S); anRenderPos(S);
+  if (document.getElementById('an-more')?.open) { renderEvolutionChart(); renderSectorEvolutionChart(); renderDistribution(); }
 }
 
 function renderEmpresas() {
@@ -3951,6 +3907,7 @@ async function migrateTipoEmpresa() {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 document.getElementById('new-fecha').value = new Date().toISOString().substring(0,16);
+document.getElementById('app-ver').textContent = window.PF_VERSION || '';
 updateFabCurrency();
 updateFabPrivacy();
 renderAll();
@@ -3963,7 +3920,7 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     if (resumenView === 'global') renderGlobalView();
-    if (document.getElementById('sec-analisis')?.classList.contains('active')) { renderEvolutionChart(); renderSectorEvolutionChart(); renderPortfolioTimeline(); }
+    if (document.getElementById('sec-analisis')?.classList.contains('active')) { renderAnalisis(); }
   }, 200);
 });
 </script>

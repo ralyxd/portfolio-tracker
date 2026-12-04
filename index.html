@@ -96,9 +96,9 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
 <meta name="theme-color" content="#0e0f11">
 </head>
 <body>
-<script src="nav.js"></script>
-<script src="datos.js"></script>
-<script src="shared.js"></script>
+<script src="nav.js?v=1.2.0"></script>
+<script src="datos.js?v=1.2.0"></script>
+<script src="shared.js?v=1.2.0"></script>
 
 <div class="wrap">
   <div class="hero">
@@ -117,7 +117,7 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
   </div>
 
   <div class="card" id="transCard">
-    <h2><span>Transferencias entre cuentas</span><button class="btn sm" id="addTrans2">+ Nueva</button></h2>
+    <h2><span>Gestión de cuentas</span><span style="display:flex;gap:.5rem"><button class="btn sm" id="addTrans2">⇄ Transferencia</button><button class="btn sm" id="addCobro">+ Cobro</button></span></h2>
     <div id="transList"></div>
   </div>
 
@@ -167,6 +167,19 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
   <div class="row"><button class="btn primary" id="t_save">Guardar</button><button class="btn" id="t_cancel">Cancelar</button></div>
 </div></div>
 
+<div class="overlay" id="cobroModal"><div class="modal">
+  <h3 id="cobroTitle">Nuevo cobro</h3>
+  <label>Fecha<input id="c_fecha" type="date"></label>
+  <label>Cuenta donde se cobra<select id="c_banco"></select></label>
+  <label>Concepto
+    <select id="c_concepto"><option value="intereses">Intereses</option><option value="rentabilidad">Rentabilidad</option><option value="otro">Otro cobro</option></select>
+  </label>
+  <label>Importe (€)<input id="c_importe" type="number" step="0.01" placeholder="0.00"></label>
+  <label>Nota (opcional)<input id="c_nota" placeholder="Ej: intereses de noviembre"></label>
+  <div class="muted" style="margin-top:-.4rem">Suma al saldo de la cuenta y cuenta como beneficio de inversión del mes. No es una transferencia ni un ingreso normal.</div>
+  <div class="row"><button class="btn primary" id="c_save">Guardar</button><button class="btn" id="c_cancel">Cancelar</button></div>
+</div></div>
+
 <div class="overlay" id="bankModal"><div class="modal">
   <h3 id="bankTitle">Añadir banco</h3>
   <label>Nombre<input id="b_nombre" placeholder="Ej: BBVA, Trade Republic…"></label>
@@ -181,8 +194,8 @@ body.hidden-mode .lc .axy text,body.hidden-mode .lc .tip .val{filter:blur(6px)}
 </div></div>
 
 <script>
-var D = { bancos: [], ingresos: [], gastos: [], meses: [], movs: [], trans: [] };
-var transMissing = false, editingTrans = null;
+var D = { bancos: [], ingresos: [], gastos: [], meses: [], movs: [], trans: [], cobros: [] };
+var transMissing = false, cobrosMissing = false, editingTrans = null, editingCobro = null;
 var editingBank = null;
 var MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 function mesLabel(k){ var p=k.split('-'); return MES[parseInt(p[1],10)-1]+' '+p[0].substring(2); }
@@ -195,9 +208,10 @@ async function load(){
       PF.sbAll('gc_gastos'),
       PF.sbAll('gc_meses'),
       PF.sbAll('movimientos', 'select=Tipo,Nombre,Fecha,Cantidad,Precio,Importe,Commission'),
+      PF.sbAll('cobros_cuenta').catch(function(e){ cobrosMissing = /relation|does not exist|PGRST205/.test(String(e.message||e)); return []; }),
       PF.sbAll('transferencias').catch(function(e){ transMissing = /relation|does not exist|PGRST205/.test(String(e.message||e)); return []; })
     ]);
-    D.bancos=r[0]||[]; D.ingresos=r[1]; D.gastos=r[2]; D.meses=r[3]; D.movs=r[4]; D.trans=r[5]||[]; if(r[5]&&r[5].length) transMissing=false;
+    latTried=false; D.bancos=r[0]||[]; D.ingresos=r[1]; D.gastos=r[2]; D.meses=r[3]; D.movs=r[4]; D.cobros=r[5]||[]; if(r[5]&&r[5].length) cobrosMissing=false; D.trans=r[6]||[]; if(r[6]&&r[6].length) transMissing=false;
     render();
   } catch(e){
     var msg=String(e.message||e);
@@ -259,7 +273,11 @@ function lineChart(cfg){
 }
 function legend(id,items){ document.getElementById(id).innerHTML=items.map(function(s){ return '<span><i style="background:'+s.color+'"></i>'+PF.esc(s.name)+'</span>'; }).join(''); }
 function renderEvolution(inv){
-  var h=PF.history(D.bancos,D.ingresos,D.gastos,D.movs,D.trans), pal=palette();
+  var h=PF.history(D.bancos,D.ingresos,D.gastos,D.movs,D.trans,D.cobros), pal=palette();
+  if(h){ // el último punto (hoy) incluye el beneficio latente de las posiciones abiertas
+    var lt=PF.latentTotal(PF.latentCache(), inv.openByTicker), li=h.total.length-1, ib=D.bancos.filter(function(b){return b.tipo==='inversion';})[0];
+    if(lt.n&&li>=0&&ib){ h.total[li]+=lt.total; h.broker[li]+=lt.total; h.bank[ib.id][li]+=lt.total; }
+  }
   var c1=document.getElementById('ch1'), c2=document.getElementById('ch2');
   if(!h){ c1.innerHTML='<div class="empty">Añade un banco para ver la evolución.</div>'; document.getElementById('cardPerBank').style.display='none'; document.getElementById('lg1').innerHTML=''; }
   else {
@@ -283,15 +301,27 @@ function renderEvolution(inv){
 }
 var rzT; window.addEventListener('resize',function(){ clearTimeout(rzT); rzT=setTimeout(function(){ if(D.bancos.length) renderEvolution(PF.invest(D.movs,null)); },150); });
 
+var latBusy=false, latTried=false;
+function ago(ts){ var m=Math.round((Date.now()-ts)/60000); return m<1?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' d'; }
+async function refreshLatent(inv,manual){
+  if(latBusy) return; latBusy=true; latTried=true;
+  var b=document.getElementById('latRefresh'); if(b) b.textContent='…';
+  try{ await PF.fetchLatent(inv.openByTicker); if(manual) PF.toast('Precios actualizados'); }catch(e){ if(manual) PF.toast('No se pudieron obtener los precios','err'); }
+  latBusy=false; render();
+}
 function render(){
   var inv = PF.invest(D.movs, null);
   var invBank = D.bancos.filter(function(b){return b.tipo==='inversion';})[0];
-  var sal = PF.saldos(D.bancos, D.ingresos, D.gastos, {rows:D.movs}, null, D.trans);
+  var sal = PF.saldos(D.bancos, D.ingresos, D.gastos, {rows:D.movs}, null, D.trans, D.cobros);
   var cuentas=0, brokerTotal=0;
   D.bancos.forEach(function(b){ if(b.tipo==='inversion') brokerTotal+=sal[b.id].saldo; else cuentas+=sal[b.id].saldo; });
-  document.getElementById('net').innerHTML = PF.fmt(cuentas+brokerTotal);
+  var lat=PF.latentTotal(PF.latentCache(), inv.openByTicker);
+  document.getElementById('net').innerHTML = PF.fmt(cuentas+brokerTotal+lat.total);
+  var latTxt = lat.of ? (lat.n ? '<span>Beneficio latente <b class="'+(lat.total>=0?'pos':'neg')+'">'+(lat.total>=0?'+':'')+PF.fmt(lat.total)+'</b>'+(lat.n<lat.of?' <span class="muted">('+lat.n+'/'+lat.of+')</span>':'')+(lat.ts?' <span class="muted">· '+ago(lat.ts)+'</span>':'')+' <button class="btn sm" id="latRefresh" title="Actualizar precios de bolsa" style="padding:0 .4rem;height:22px">↻</button></span>' : '<span class="muted">Beneficio latente: sin precios <button class="btn sm" id="latRefresh" style="padding:0 .4rem;height:22px">↻</button></span>') : '';
   document.getElementById('netParts').innerHTML =
-    '<span>Bancos <b>'+PF.fmt(cuentas)+'</b></span><span>Inversiones <b>'+PF.fmt(brokerTotal)+'</b></span>';
+    '<span>Bancos <b>'+PF.fmt(cuentas)+'</b></span><span>Inversiones (coste) <b>'+PF.fmt(brokerTotal)+'</b></span>'+latTxt;
+  var lb=document.getElementById('latRefresh'); if(lb) lb.onclick=function(){ refreshLatent(inv,true); };
+  if(lat.of && !latBusy && !latTried && (!lat.ts || Date.now()-lat.ts>15*60*1000 || lat.n<lat.of)) refreshLatent(inv,false);
 
   // avisos
   var w='';
@@ -323,12 +353,19 @@ function renderBanks(sal){
   el.querySelectorAll('[data-del]').forEach(function(x){ x.onclick=function(){ delBank(x.dataset.del); }; });
 }
 
+// Cobros (intereses, rentabilidad…) por mes: cuentan como beneficio de inversión
+function cobrosInfo(){
+  var out={}, total=0;
+  D.cobros.forEach(function(c){ var imp=Number(c.importe||0); if(!c.fecha) return; var k=String(c.fecha).substring(0,7); out[k]=(out[k]||0)+imp; total+=imp; });
+  return {byMonth:out,total:total};
+}
 function monthsData(inv){
-  var set={};
+  var set={}, ti=cobrosInfo().byMonth;
   D.meses.forEach(function(m){ set[m.mes]=1; });
   Object.keys(inv.realizedByMonth).forEach(function(k){ set[k]=1; });
+  Object.keys(ti).forEach(function(k){ set[k]=1; });
   var out={};
-  Object.keys(set).forEach(function(k){ out[k]={ing:0,gas:0,inv:inv.realizedByMonth[k]||0}; });
+  Object.keys(set).forEach(function(k){ out[k]={ing:0,gas:0,inv:(inv.realizedByMonth[k]||0)+(ti[k]||0)}; });
   D.ingresos.forEach(function(r){ if(out[r.mes]) out[r.mes].ing+=Number(r.importe||0); });
   D.gastos.forEach(function(r){ if(out[r.mes]) out[r.mes].gas+=PF.gastoNeto(r); });
   Object.keys(out).forEach(function(k){ var o=out[k]; o.ahorro=o.ing-o.gas; o.ganado=o.ahorro+o.inv; });
@@ -355,7 +392,7 @@ function renderMonths(inv){
     stat('Media mensual', PF.fmt(avg), cls(avg), 'Últimos 12 meses')+
     stat('Tasa de ahorro', rate==null?'—':'<span class="money">'+rate.toFixed(0)+'%</span>', rate!=null?cls(rate):'', 'Ahorro / ingresos')+
     stat('Mejor mes', best?PF.fmt(md[best].ganado):'—', 'pos', best?mesLabel(best):'')+
-    stat('Beneficio inversión total', PF.fmt(inv.realizedTotal), cls(inv.realizedTotal), 'Ventas + dividendos, neto');
+    stat('Beneficio inversión total', PF.fmt(inv.realizedTotal+cobrosInfo().total), cls(inv.realizedTotal+cobrosInfo().total), 'Ventas + dividendos + cobros');
   // gráfico
   var max=Math.max.apply(null,last12.map(function(k){return Math.abs((md[k]||{ganado:0}).ganado);}).concat([1]));
   document.getElementById('chart').innerHTML = last12.map(function(k){
@@ -453,16 +490,23 @@ async function delBank(id){
 // ── Transferencias entre cuentas ────────────────────────────────────
 function bankName(id){ var b=D.bancos.filter(function(x){return x.id===id;})[0]; return b?b.nombre:'(banco eliminado)'; }
 function renderTrans(){
-  var card=document.getElementById('transCard'), el=document.getElementById('transList');
+  var el=document.getElementById('transList');
   if(transMissing){ el.innerHTML='<div class="warn" style="margin:0">Falta la tabla «transferencias». Ejecuta en Supabase (SQL Editor) el archivo supabase_schema.sql actualizado.</div>'; return; }
-  var list=D.trans.slice().sort(function(a,b){ return (b.fecha||'').localeCompare(a.fecha||'') || (b.created_at||'').localeCompare(a.created_at||''); });
-  if(!list.length){ el.innerHTML='<div class="empty">Aún no hay transferencias. Úsalas para mover dinero entre tus cuentas (por ejemplo del banco al broker) sin que cuente como gasto.</div>'; return; }
-  el.innerHTML='<div class="tw"><table><thead><tr><th>Fecha</th><th style="text-align:left">Movimiento</th><th>Importe</th><th></th></tr></thead><tbody>'+list.map(function(x){
-    return '<tr><td>'+PF.esc(x.fecha)+'</td><td style="text-align:left;font-family:var(--sans)">'+PF.esc(bankName(x.origen_id))+' <span class="muted">→</span> '+PF.esc(bankName(x.destino_id))+(x.nota?'<div class="muted">'+PF.esc(x.nota)+'</div>':'')+'</td><td>'+PF.fmt(x.importe)+'</td>'+
+  var list=D.trans.map(function(x){ return {k:'t',x:x}; }).concat(D.cobros.map(function(x){ return {k:'c',x:x}; }));
+  list.sort(function(a,b){ return (b.x.fecha||'').localeCompare(a.x.fecha||'') || (b.x.created_at||'').localeCompare(a.x.created_at||''); });
+  if(!list.length){ el.innerHTML='<div class="empty">Aún no hay movimientos de cuentas. Usa las transferencias para mover dinero entre tus cuentas (por ejemplo del banco al broker) sin que cuente como gasto, y los cobros para anotar intereses o rentabilidad.</div>'; return; }
+  var CON={intereses:'Intereses',rentabilidad:'Rentabilidad',otro:'Cobro'};
+  el.innerHTML='<div class="tw"><table><thead><tr><th>Fecha</th><th style="text-align:left">Movimiento</th><th>Importe</th><th></th></tr></thead><tbody>'+list.map(function(e){
+    var x=e.x;
+    if(e.k==='t') return '<tr><td>'+PF.esc(x.fecha)+'</td><td style="text-align:left;font-family:var(--sans)">'+PF.esc(bankName(x.origen_id))+' <span class="muted">→</span> '+PF.esc(bankName(x.destino_id))+(x.nota?'<div class="muted">'+PF.esc(x.nota)+'</div>':'')+'</td><td>'+PF.fmt(x.importe)+'</td>'+
       '<td style="white-space:nowrap"><button class="btn sm" data-tedit="'+x.id+'">Editar</button> <button class="btn sm danger" data-tdel="'+x.id+'">✕</button></td></tr>';
+    return '<tr><td>'+PF.esc(x.fecha)+'</td><td style="text-align:left;font-family:var(--sans)"><span class="tag" style="margin:0 .4rem 0 0">'+PF.esc(CON[x.concepto]||'Cobro')+'</span>'+PF.esc(bankName(x.banco_id))+(x.nota?'<div class="muted">'+PF.esc(x.nota)+'</div>':'')+'</td><td class="'+(Number(x.importe)>=0?'pos':'neg')+'">'+(Number(x.importe)>=0?'+':'')+PF.fmt(x.importe)+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" data-cedit="'+x.id+'">Editar</button> <button class="btn sm danger" data-cdel="'+x.id+'">✕</button></td></tr>';
   }).join('')+'</tbody></table></div>';
   el.querySelectorAll('[data-tedit]').forEach(function(b){ b.onclick=function(){ openTrans(b.dataset.tedit); }; });
   el.querySelectorAll('[data-tdel]').forEach(function(b){ b.onclick=function(){ delTrans(b.dataset.tdel); }; });
+  el.querySelectorAll('[data-cedit]').forEach(function(b){ b.onclick=function(){ openCobro(b.dataset.cedit); }; });
+  el.querySelectorAll('[data-cdel]').forEach(function(b){ b.onclick=function(){ delCobro(b.dataset.cdel); }; });
 }
 function transHint(){
   var o=document.getElementById('t_origen').value, d=document.getElementById('t_destino').value, f=document.getElementById('t_fecha').value, h='';
@@ -508,6 +552,42 @@ document.getElementById('t_save').onclick=async function(){
 async function delTrans(id){
   if(!confirm('¿Eliminar esta transferencia? Los saldos se recalcularán.')) return;
   try{ await PF.sb('transferencias?id=eq.'+id,{method:'DELETE'}); PF.toast('Eliminada'); load(); }
+  catch(e){ PF.toast('Error: '+String(e.message).substring(0,200),'err'); }
+}
+
+// ── Cobros (intereses, rentabilidad…) ───────────────────────────────
+function openCobro(id){
+  if(cobrosMissing){ PF.toast('Primero ejecuta el SQL actualizado en Supabase (tabla cobros_cuenta)','err'); return; }
+  if(!D.bancos.length){ PF.toast('Primero añade una cuenta','err'); return; }
+  editingCobro=id||null;
+  var x=id?D.cobros.filter(function(c){return c.id===id;})[0]:null;
+  document.getElementById('c_banco').innerHTML=D.bancos.map(function(b){ return '<option value="'+b.id+'">'+PF.esc(b.nombre)+(b.tipo==='inversion'?' (broker)':'')+'</option>'; }).join('');
+  var inv=D.bancos.filter(function(b){return b.tipo==='inversion';})[0];
+  document.getElementById('c_banco').value=x?x.banco_id:(inv?inv.id:D.bancos[0].id);
+  document.getElementById('c_fecha').value=x?x.fecha:PF.today();
+  document.getElementById('c_concepto').value=x?(x.concepto||'intereses'):'intereses';
+  document.getElementById('c_importe').value=x?x.importe:'';
+  document.getElementById('c_nota').value=x?(x.nota||''):'';
+  document.getElementById('cobroTitle').textContent=x?'Editar cobro':'Nuevo cobro';
+  document.getElementById('cobroModal').classList.add('on');
+}
+document.getElementById('addCobro').onclick=function(){ openCobro(null); };
+document.getElementById('c_cancel').onclick=function(){ document.getElementById('cobroModal').classList.remove('on'); };
+document.getElementById('c_save').onclick=async function(){
+  var imp=parseFloat(document.getElementById('c_importe').value), f=document.getElementById('c_fecha').value;
+  if(!isFinite(imp)||imp===0){ PF.toast('Pon un importe distinto de 0','err'); return; }
+  if(!f){ PF.toast('Pon una fecha','err'); return; }
+  var row={fecha:f,banco_id:document.getElementById('c_banco').value,concepto:document.getElementById('c_concepto').value,importe:imp,nota:document.getElementById('c_nota').value.trim()};
+  try{
+    if(editingCobro) await PF.sb('cobros_cuenta?id=eq.'+editingCobro,{method:'PATCH',body:JSON.stringify(row)});
+    else await PF.sb('cobros_cuenta',{method:'POST',body:JSON.stringify(row)});
+    document.getElementById('cobroModal').classList.remove('on');
+    PF.toast('Cobro guardado'); load();
+  }catch(e){ PF.toast('Error: '+String(e.message).substring(0,200),'err'); }
+};
+async function delCobro(id){
+  if(!confirm('¿Eliminar este cobro? Los saldos se recalcularán.')) return;
+  try{ await PF.sb('cobros_cuenta?id=eq.'+id,{method:'DELETE'}); PF.toast('Eliminado'); load(); }
   catch(e){ PF.toast('Error: '+String(e.message).substring(0,200),'err'); }
 }
 

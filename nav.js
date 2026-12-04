@@ -1,5 +1,6 @@
 /* Barra de navegación común (Inicio · Inversiones · Gastos). Sin dependencias ni globales. */
 (function () {
+  window.PF_VERSION = '1.2.0';
   var pages = [
     { href: 'index.html', label: 'Inicio', key: 'index',
       icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/>' },
@@ -21,7 +22,7 @@
     '';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var nav = document.createElement('nav'); nav.id = 'pf-nav';
-  nav.innerHTML = '<span class="pf-brand">MyInvest</span>' + pages.map(function (p) {
+  nav.innerHTML = '<span class="pf-brand">MyInvest <span style="font-weight:500;font-size:.68rem;color:var(--text3,#6b6f7e);font-family:var(--mono,monospace)">v' + window.PF_VERSION + '</span></span>' + pages.map(function (p) {
     return '<a href="' + p.href + '" class="' + (p.key === file ? 'active' : '') + '"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24">' + p.icon + '</svg>' + p.label + '</a>';
   }).join('');
   function mount() { document.body.insertBefore(nav, document.body.firstChild); }
